@@ -1,0 +1,9 @@
+[package]
+name = "nsh"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+neon-abi = { workspace = true }
+neon-rt = { path = "../../libs/neon-rt" }
+neon-ipc = { path = "../../libs/neon-ipc" }

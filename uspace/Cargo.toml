@@ -1,0 +1,28 @@
+[workspace]
+members = [
+    "libs/neon-rt",
+    "libs/neon-ipc",
+    "libs/neon-drv",
+    "libs/neon-gui",
+    "servers/ns",
+    "servers/devman",
+    "servers/vfs",
+    "servers/display",
+    "servers/init",
+    "drivers/uart-drv",
+    "drivers/fb-drv",
+    "drivers/input-drv",
+    "drivers/blk-drv",
+    "apps/nsh",
+    "apps/desktop",
+    "apps/demo3d",
+]
+resolver = "2"
+
+[workspace.dependencies]
+neon-abi = { path = "../abi" }
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+lto = "thin"

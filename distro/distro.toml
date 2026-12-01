@@ -1,0 +1,35 @@
+# NeonOS Distribution Manifest (Pure 64-bit Userspace Packaging)
+
+[distro]
+name = "NeonOS"
+version = "0.1.0"
+default_profile = "desktop"
+bundle_kernel_in_initrd = false
+
+[profiles.minimal]
+description = "Headless microkernel multiserver + serial DDI + shell"
+modules = [
+    "ns",
+    "devman",
+    "vfs",
+    "uart-drv",
+    "init",
+    "nsh",
+]
+
+[profiles.desktop]
+description = "Full multiserver OS + Symbian S60 user-space GUI compositor"
+modules = [
+    "ns",
+    "devman",
+    "vfs",
+    "uart-drv",
+    "init",
+    "nsh",
+    "fb-drv",
+    "input-drv",
+    "blk-drv",
+    "display",
+    "desktop",
+    "demo3d",
+]

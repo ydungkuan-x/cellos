@@ -1,0 +1,16 @@
+[package]
+name = "neon-kernel"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+selftest = []
+
+[dependencies]
+neon-abi = { path = "../abi" }
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+lto = "thin"

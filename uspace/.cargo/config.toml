@@ -1,0 +1,11 @@
+[target.aarch64-unknown-none]
+rustflags = ["-C", "link-arg=-Tlinker/arm64.ld"]
+
+[target.aarch64-unknown-none-softfloat]
+rustflags = ["-C", "link-arg=-Tlinker/arm64.ld"]
+
+[target.riscv64gc-unknown-none-elf]
+rustflags = ["-C", "link-arg=-Tlinker/riscv64.ld"]
+
+[target.riscv64imac-unknown-none-elf]
+rustflags = ["-C", "link-arg=-Tlinker/riscv64.ld"]

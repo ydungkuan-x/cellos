@@ -1,0 +1,2 @@
+# Target-specific build configuration for pure 64-bit architectures (arm64, riscv64).
+# Linker scripts are wired per-architecture by `kernel/build.rs`.

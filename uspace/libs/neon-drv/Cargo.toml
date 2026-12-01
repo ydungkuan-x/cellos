@@ -1,0 +1,9 @@
+[package]
+name = "neon-drv"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+neon-abi = { workspace = true }
+neon-rt = { path = "../neon-rt" }
+neon-ipc = { path = "../neon-ipc" }
