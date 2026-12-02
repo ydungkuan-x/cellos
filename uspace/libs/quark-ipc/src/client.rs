@@ -1,17 +1,17 @@
-//! Client-side NeonOS IPC Phone abstraction.
+//! Client-side QuarkOS IPC Phone abstraction.
 
-use neon_abi::ipc::{
+use quark_abi::ipc::{
     IpcAnswer, IpcData, DATA_XFER_LIMIT, IPC_CALL_ANSWERED, IPC_M_CONNECT_ME_TO,
     IPC_M_CONNECT_TO_ME, IPC_M_DATA_READ, IPC_M_DATA_WRITE,
 };
-use neon_abi::types::CapHandle;
-use neon_abi::Errno;
-use neon_rt::syscall::{
+use quark_abi::types::CapHandle;
+use quark_abi::Errno;
+use quark_rt::syscall::{
     decode_raw_errno, sys_ipc_call, sys_ipc_call_discard, sys_ipc_hangup, sys_ipc_share_in,
     sys_ipc_share_in_with_flags, sys_ipc_share_out, sys_ipc_wait_answer,
 };
-use neon_abi::types::VirtAddr;
-use neon_abi::AreaFlags;
+use quark_abi::types::VirtAddr;
+use quark_abi::AreaFlags;
 use crate::protocol::SERVICE_NS;
 
 #[derive(Copy, Clone, Debug)]
@@ -19,7 +19,7 @@ pub struct Phone {
     pub handle: CapHandle,
 }
 
-/// NeonOS client communication session over an IPC Phone capability.
+/// QuarkOS client communication session over an IPC Phone capability.
 pub type Session = Phone;
 
 impl Phone {
@@ -95,7 +95,7 @@ impl Phone {
             if answer.retval != Errno::ENoEnt {
                 return Err(answer.retval);
             }
-            neon_rt::syscall::sys_thread_yield();
+            quark_rt::syscall::sys_thread_yield();
         }
         Err(Errno::ENoEnt)
     }

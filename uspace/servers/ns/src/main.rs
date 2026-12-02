@@ -1,17 +1,17 @@
-//! NeonOS Naming Service Server (`ns`).
+//! QuarkOS Naming Service Server (`ns`).
 //!
-//! Central service registry for the NeonOS multiserver operating system.
+//! Central service registry for the QuarkOS multiserver operating system.
 //! Tasks use the default phone (PHONE_NS = CapHandle(1)) to register and discover services.
 
 #![no_std]
 #![no_main]
 
-use neon_abi::ipc::IPC_M_CONNECT_TO_ME;
-use neon_abi::types::CapHandle;
-use neon_abi::Errno;
-use neon_ipc::protocol::{NS_CONNECT, NS_PING, NS_REGISTER, SERVICE_NS};
-use neon_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
-use neon_rt::uprintln;
+use quark_abi::ipc::IPC_M_CONNECT_TO_ME;
+use quark_abi::types::CapHandle;
+use quark_abi::Errno;
+use quark_ipc::protocol::{NS_CONNECT, NS_PING, NS_REGISTER, SERVICE_NS};
+use quark_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
+use quark_rt::uprintln;
 
 const MAX_SERVICES: usize = 32;
 
@@ -121,7 +121,7 @@ impl IpcServer for NamingService {
 
 fn main() -> usize {
     uprintln!("=======================================================");
-    uprintln!("[ns] NeonOS Naming Service Server started (Service: {})", SERVICE_NS);
+    uprintln!("[ns] QuarkOS Naming Service Server started (Service: {})", SERVICE_NS);
     uprintln!("=======================================================");
 
     let mut ns = NamingService::new();
@@ -130,4 +130,4 @@ fn main() -> usize {
     run_event_loop(ns);
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

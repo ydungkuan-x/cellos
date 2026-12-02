@@ -1,9 +1,9 @@
 [workspace]
 members = [
-    "libs/neon-rt",
-    "libs/neon-ipc",
-    "libs/neon-drv",
-    "libs/neon-gui",
+    "libs/quark-rt",
+    "libs/quark-ipc",
+    "libs/quark-drv",
+    "libs/quark-gui",
     "servers/ns",
     "servers/devman",
     "servers/vfs",
@@ -20,7 +20,7 @@ members = [
 resolver = "2"
 
 [workspace.dependencies]
-neon-abi = { path = "../abi" }
+quark-abi = { path = "../abi" }
 
 [profile.release]
 opt-level = 3

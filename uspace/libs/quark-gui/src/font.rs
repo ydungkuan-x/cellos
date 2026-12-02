@@ -1,4 +1,4 @@
-//! Embedded 8x16 Bitmap Font for NeonOS GUI.
+//! Embedded 8x16 Bitmap Font for QuarkOS GUI.
 
 pub const FONT_WIDTH: usize = 8;
 pub const FONT_HEIGHT: usize = 16;

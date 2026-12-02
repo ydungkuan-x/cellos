@@ -1,6 +1,6 @@
-//! NeonOS User-space Framebuffer Driver (`fb-drv`).
+//! QuarkOS User-space Framebuffer Driver (`fb-drv`).
 //!
-//! Hardware driver running strictly in User Mode via NeonOS DDI behind a clean `DisplayBackend`:
+//! Hardware driver running strictly in User Mode via QuarkOS DDI behind a clean `DisplayBackend`:
 //! - `RamFbBackend`: QEMU `fw_cfg` MMIO + 2MB `HUGE_2M | WRITE_COMBINE` DMA VRAM (`etc/ramfb`)
 //! - `VirtioGpuBackend`: VirtIO-GPU MMIO 16-slot async VirtQueue + IRQ Fence + Virgl 3D Foundation
 //! - Shared Memory Command Ring (`FB_SETUP_RING` + `SpscShmRing` + Cross-process Futex worker)
@@ -14,28 +14,28 @@ extern crate alloc;
 use alloc::boxed::Box;
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_unaligned, write_volatile};
 use core::sync::atomic::{fence, AtomicBool, AtomicU32, AtomicUsize, Ordering};
-use neon_abi::ddi::{DeviceKind, DmaSgEntry};
-use neon_abi::ipc::{IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
-use neon_abi::types::{CapHandle, PhysAddr, VirtAddr};
-use neon_abi::{AreaFlags, Errno, CAP_NIL, PAGE_SIZE_2M};
-use neon_drv::{
+use quark_abi::ddi::{DeviceKind, DmaSgEntry};
+use quark_abi::ipc::{IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
+use quark_abi::types::{CapHandle, PhysAddr, VirtAddr};
+use quark_abi::{AreaFlags, Errno, CAP_NIL, PAGE_SIZE_2M};
+use quark_drv::{
     ack_irq, alloc_dma_2mb_wc, find_device, io_mb, query_sysinfo, subscribe_irq, DmaBuffer, Driver,
     DriverEvent, MmioRegion,
 };
-use neon_ipc::protocol::{
+use quark_ipc::protocol::{
     FB_BLIT, FB_FILL_RECT, FB_FLUSH, FB_GET_3D_CAPS, FB_GET_3D_SHM, FB_GET_INFO, FB_GET_SHM,
     FB_SETUP_RING, FB_SUBMIT_3D, GPU_CMD_CTX_ATTACH_RESOURCE, GPU_CMD_CTX_CREATE,
     GPU_CMD_CTX_DESTROY, GPU_CMD_FLUSH_RECT, GPU_CMD_GET_CAPSET_INFO, GPU_CMD_PAGE_FLIP,
     GPU_CMD_RESOURCE_CREATE_3D, GPU_CMD_SUBMIT_3D, GpuRingCmd, SERVICE_FB,
 };
-use neon_ipc::ring::SpscShmRing;
-use neon_ipc::server::Answerbox;
-use neon_rt::sync::{FutexFence, FutexLock};
-use neon_rt::syscall::{
+use quark_ipc::ring::SpscShmRing;
+use quark_ipc::server::Answerbox;
+use quark_rt::sync::{FutexFence, FutexLock};
+use quark_rt::syscall::{
     sys_as_area_create, sys_dma_pin_pinned, sys_dma_unpin, sys_futex_wait, sys_futex_wake,
     sys_ipc_share_out_for_call, sys_thread_create, sys_thread_exit, sys_thread_yield,
 };
-use neon_rt::uprintln;
+use quark_rt::uprintln;
 
 const FB_WIDTH: usize = 480;
 const FB_HEIGHT: usize = 640;
@@ -1025,11 +1025,11 @@ impl DisplayBackend for VirtioGpuBackend {
                 ctx_id: cid,
                 ..Default::default()
             },
-            nlen: 7,
+            nlen: 8,
             context_init: ctx_init,
             debug_name: [0; 64],
         };
-        req.debug_name[..7].copy_from_slice(b"neon-3d");
+        req.debug_name[..8].copy_from_slice(b"quark-3d");
         let resp = self.send_cmd_sync(req);
         if resp != VIRTIO_GPU_RESP_OK_NODATA {
             return Err(Errno::EIo);
@@ -1189,7 +1189,7 @@ fn process_ring_cmd(hw: &mut FbHardware, cmd: GpuRingCmd) -> Result<(), Errno> {
 }
 
 extern "C" fn fb_cmd_ring_worker() -> ! {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     RING_READY.wait_while(0, 0);
     // SAFETY: `ring_va` was initialized and published before `RING_READY` became 1.
     let ring = unsafe {
@@ -1240,7 +1240,7 @@ fn default_fw_cfg_paddr() -> u64 {
     return 0x0902_0000;
 }
 
-fn handle_ipc_request(call: &neon_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
+fn handle_ipc_request(call: &quark_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
     match call.method {
         FB_GET_INFO => {
             abox.answer(call.call_id, Errno::EOk, FB_WIDTH, FB_HEIGHT, 32, FB_STRIDE);
@@ -1512,7 +1512,7 @@ fn init_ramfb_backend(mut vram_buf: DmaBuffer) -> Option<Box<dyn DisplayBackend>
 }
 
 fn main() -> usize {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     uprintln!("=======================================================");
     uprintln!("[fb-drv] Starting User-Space Framebuffer Driver (DDI)...");
     uprintln!("=======================================================");
@@ -1607,4 +1607,4 @@ fn main() -> usize {
     });
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

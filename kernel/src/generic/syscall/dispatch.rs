@@ -1,9 +1,9 @@
-//! Thin Microkernel Syscall Dispatcher for NeonOS.
+//! Thin Microkernel Syscall Dispatcher for QuarkOS.
 //!
 //! Decodes syscall numbers and routes them to the responsible subsystem (`proc`, `mm`, `ipc`,
 //! `ddi`, `sysinfo`) with strict typed capability enforcement.
 
-use neon_abi::{Errno, SyscallId};
+use quark_abi::{Errno, SyscallId};
 use crate::generic::{ddi, ipc, mm, proc, synch, sysinfo};
 use crate::generic::syscall::copy::{copy_from_curr_user, validate_user_buffer};
 use crate::hal::{ConsoleHal, CpuHal, CurrentConsole, CurrentCpu};

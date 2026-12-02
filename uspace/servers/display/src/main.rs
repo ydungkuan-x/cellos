@@ -1,4 +1,4 @@
-//! NeonOS Display Server (`display`) — Asynchronous Per-Window Swapchain + 60 Hz VSync Coalescing.
+//! QuarkOS Display Server (`display`) — Asynchronous Per-Window Swapchain + 60 Hz VSync Coalescing.
 //!
 //! Architecture:
 //! - Maps `fb-drv` VRAM DMA (`FB_GET_SHM`) and high-speed SHM Command Ring (`FB_SETUP_RING`)
@@ -15,26 +15,26 @@ extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 use core::ptr::{addr_of_mut, read_volatile};
-use neon_abi::ipc::{IPC_M_PHONE_HUNGUP, IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
-use neon_abi::types::{TaskId, VirtAddr};
-use neon_abi::{AreaFlags, Errno};
-use neon_gui::{COLOR_BLACK, Surface};
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_abi::ipc::{IPC_M_PHONE_HUNGUP, IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
+use quark_abi::types::{TaskId, VirtAddr};
+use quark_abi::{AreaFlags, Errno};
+use quark_gui::{COLOR_BLACK, Surface};
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     DISPLAY_CREATE_WINDOW, DISPLAY_DESTROY_WINDOW, DISPLAY_GET_EVENT, DISPLAY_GET_SHM,
     DISPLAY_PUSH_INPUT, DISPLAY_SET_INPUT_TASK, DISPLAY_UPDATE_WINDOW, FB_FLUSH, FB_GET_INFO,
     FB_GET_SHM, FB_SETUP_RING, GPU_CMD_FLUSH_RECT, GpuRingCmd, INPUT_EV_ABS, INPUT_EV_REL,
     INPUT_REGISTER_LISTENER, SERVICE_DISPLAY, SERVICE_FB, SERVICE_INPUT, SWAPCHAIN_HEADER_BYTES,
     SwapchainShmHeader,
 };
-use neon_ipc::ring::SpscShmRing;
-use neon_ipc::server::{run_event_loop, Answerbox, IpcCallItem, IpcServer};
-use neon_rt::sync::{FutexFence, FutexLock};
-use neon_rt::syscall::{
+use quark_ipc::ring::SpscShmRing;
+use quark_ipc::server::{run_event_loop, Answerbox, IpcCallItem, IpcServer};
+use quark_rt::sync::{FutexFence, FutexLock};
+use quark_rt::syscall::{
     sys_as_area_create, sys_as_area_destroy, sys_clock_monotonic_ns, sys_ipc_share_out_for_call,
     sys_thread_create, sys_thread_usleep,
 };
-use neon_rt::uprintln;
+use quark_rt::uprintln;
 
 const VSYNC_PERIOD_NS: u64 = 16_666_667; // 60 Hz VSync coalescing cadence
 const MAX_WINDOWS: usize = 32;
@@ -316,7 +316,7 @@ impl DisplayServer {
 }
 
 extern "C" fn vsync_compositor_worker() -> ! {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     let mut last_flush_ns = 0u64;
     loop {
         VSYNC_SIGNAL.wait_while(0, 0);
@@ -703,7 +703,7 @@ impl IpcServer for DisplayRpcHandler {
 }
 
 fn main() -> usize {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     uprintln!("=======================================================");
     uprintln!("[display] Starting User-Space Display Server...");
     uprintln!("=======================================================");
@@ -796,4 +796,4 @@ fn main() -> usize {
     run_event_loop(DisplayRpcHandler);
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

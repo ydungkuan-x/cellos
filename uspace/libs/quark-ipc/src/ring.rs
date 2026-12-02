@@ -6,7 +6,7 @@
 
 use core::ptr::{copy_nonoverlapping, NonNull};
 use core::sync::atomic::{fence, AtomicU32, Ordering};
-use neon_rt::{sys_clock_monotonic_ns, sys_futex_wait, sys_futex_wake};
+use quark_rt::{sys_clock_monotonic_ns, sys_futex_wait, sys_futex_wake};
 
 pub const SHM_RING_MAGIC: u32 = 0x5249_4E47; // "RING"
 pub const SHM_RING_FLAG_CLOSED: u32 = 1 << 0;
@@ -201,12 +201,12 @@ impl SpscShmRing {
     }
 
     /// Pushes one slot with dead-peer/closed detection (`timeout_ns == 0` checks closed periodically via 200ms slices).
-    pub fn push_blocking_checked(&self, data: &[u8], timeout_ns: u64) -> Result<(), neon_abi::Errno> {
+    pub fn push_blocking_checked(&self, data: &[u8], timeout_ns: u64) -> Result<(), quark_abi::Errno> {
         if self.is_closed() {
-            return Err(neon_abi::Errno::EHangup);
+            return Err(quark_abi::Errno::EHangup);
         }
         if data.len() > self.elem_size {
-            return Err(neon_abi::Errno::EInval);
+            return Err(quark_abi::Errno::EInval);
         }
         if self.try_push_bytes(data) {
             return Ok(());
@@ -219,7 +219,7 @@ impl SpscShmRing {
         };
         loop {
             if self.is_closed() {
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
             let h = hdr.head.load(Ordering::Relaxed);
             let t = hdr.tail.load(Ordering::Acquire);
@@ -230,7 +230,7 @@ impl SpscShmRing {
             fence(Ordering::SeqCst);
             if self.is_closed() {
                 hdr.producer_waiting.store(0, Ordering::Release);
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
             let h_now = hdr.head.load(Ordering::Relaxed);
             let t_now = hdr.tail.load(Ordering::Acquire);
@@ -244,20 +244,20 @@ impl SpscShmRing {
                 let rem = deadline.saturating_sub(sys_clock_monotonic_ns());
                 if rem == 0 {
                     hdr.producer_waiting.store(0, Ordering::Release);
-                    return Err(neon_abi::Errno::ETimeout);
+                    return Err(quark_abi::Errno::ETimeout);
                 }
                 rem
             };
             let wait_res = sys_futex_wait(&hdr.tail, t_now, wait_slice);
             hdr.producer_waiting.store(0, Ordering::Release);
             if self.is_closed() {
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
             if self.try_push_bytes(data) {
                 return Ok(());
             }
-            if timeout_ns != 0 && wait_res == Err(neon_abi::Errno::ETimeout) {
-                return Err(neon_abi::Errno::ETimeout);
+            if timeout_ns != 0 && wait_res == Err(quark_abi::Errno::ETimeout) {
+                return Err(quark_abi::Errno::ETimeout);
             }
         }
     }
@@ -268,12 +268,12 @@ impl SpscShmRing {
     }
 
     /// Pops one slot with dead-peer/closed detection (`timeout_ns == 0` checks closed periodically via 200ms slices).
-    pub fn pop_blocking_checked(&self, out: &mut [u8], timeout_ns: u64) -> Result<(), neon_abi::Errno> {
+    pub fn pop_blocking_checked(&self, out: &mut [u8], timeout_ns: u64) -> Result<(), quark_abi::Errno> {
         if self.try_pop_bytes(out) {
             return Ok(());
         }
         if self.is_closed() {
-            return Err(neon_abi::Errno::EHangup);
+            return Err(quark_abi::Errno::EHangup);
         }
         let hdr = self.header();
         let deadline = if timeout_ns > 0 {
@@ -288,13 +288,13 @@ impl SpscShmRing {
                 return Ok(());
             }
             if self.is_closed() {
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
             hdr.consumer_waiting.store(1, Ordering::SeqCst);
             fence(Ordering::SeqCst);
             if self.is_closed() {
                 hdr.consumer_waiting.store(0, Ordering::Release);
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
             let h_now = hdr.head.load(Ordering::Acquire);
             let t_now = hdr.tail.load(Ordering::Relaxed);
@@ -308,7 +308,7 @@ impl SpscShmRing {
                 let rem = deadline.saturating_sub(sys_clock_monotonic_ns());
                 if rem == 0 {
                     hdr.consumer_waiting.store(0, Ordering::Release);
-                    return Err(neon_abi::Errno::ETimeout);
+                    return Err(quark_abi::Errno::ETimeout);
                 }
                 rem
             };
@@ -318,10 +318,10 @@ impl SpscShmRing {
                 return Ok(());
             }
             if self.is_closed() {
-                return Err(neon_abi::Errno::EHangup);
+                return Err(quark_abi::Errno::EHangup);
             }
-            if timeout_ns != 0 && wait_res == Err(neon_abi::Errno::ETimeout) {
-                return Err(neon_abi::Errno::ETimeout);
+            if timeout_ns != 0 && wait_res == Err(quark_abi::Errno::ETimeout) {
+                return Err(quark_abi::Errno::ETimeout);
             }
         }
     }

@@ -1,7 +1,7 @@
 //! Memory Management System Call Handlers (`AsAreaCreate`, `AsAreaDestroy`).
 
-use neon_abi::mm::AreaFlags;
-use neon_abi::{Errno, VirtAddr};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{Errno, VirtAddr};
 use crate::generic::mm::PAGE_SIZE;
 use crate::generic::proc::sys::curr_task;
 use crate::generic::syscall::copy::{copy_to_curr_user, validate_user_buffer_flags};

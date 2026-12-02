@@ -15,7 +15,7 @@ pub use heap::init_kernel_heap;
 pub use kstack::{KernelStack, KERNEL_STACK_SIZE};
 pub use vmo::VmoObject;
 
-use neon_abi::{Errno, VirtAddr};
+use quark_abi::{Errno, VirtAddr};
 use crate::generic::proc::sys::curr_task;
 use crate::hal::{CpuHal, CurrentCpu};
 

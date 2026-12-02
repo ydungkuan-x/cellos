@@ -1,4 +1,4 @@
-//! NeonOS Root Init Coordinator (`init`).
+//! QuarkOS Root Init Coordinator (`init`).
 //!
 //! Bootstrapped directly by the microkernel alongside Naming Service (`ns`).
 //! Enumerates ELF64 user binaries in `initrd.tar`, queries initial hardware/DDI capabilities
@@ -8,24 +8,24 @@
 #![no_std]
 #![no_main]
 
-use neon_abi::cap::{CapDesc, CapRights, CapTransfer, CapType};
-use neon_abi::ddi::{DeviceKind, SysinfoDevice};
-use neon_abi::ipc::{
+use quark_abi::cap::{CapDesc, CapRights, CapTransfer, CapType};
+use quark_abi::ddi::{DeviceKind, SysinfoDevice};
+use quark_abi::ipc::{
     IpcData, IPC_CALL_ANSWERED, IPC_CALL_DISCARD_ANSWER, IPC_CALL_NOTIF, IPC_M_TASK_CRASHED,
 };
-use neon_abi::types::{CapHandle, TaskId};
-use neon_abi::Errno;
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_abi::types::{CapHandle, TaskId};
+use quark_abi::Errno;
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     DISPLAY_SET_INPUT_TASK, NS_PING, SERVICE_BLK, SERVICE_DEVMAN, SERVICE_DISPLAY, SERVICE_FB,
     SERVICE_INPUT, SERVICE_UART, SERVICE_VFS,
 };
-use neon_rt::syscall::{
+use quark_rt::syscall::{
     sys_cap_list, sys_cap_revoke, sys_initrd_module_name, sys_ipc_answer, sys_ipc_wait,
     sys_sysinfo_get_device, sys_sysinfo_get_value, sys_task_spawn_initrd, sys_thread_usleep,
     sys_thread_yield,
 };
-use neon_rt::uprintln;
+use quark_rt::uprintln;
 
 const MAX_MODS: usize = 32;
 const MAX_CAPS: usize = 128;
@@ -352,17 +352,17 @@ fn spawn_with_caps(
 
 fn main() -> usize {
     uprintln!("=======================================================");
-    uprintln!("[init] NeonOS Multiserver Init Task started");
+    uprintln!("[init] QuarkOS Multiserver Init Task started");
     uprintln!("=======================================================");
 
-    let expected_abi = neon_abi::NEON_ABI_VERSION as u64;
+    let expected_abi = quark_abi::QUARK_ABI_VERSION as u64;
     match sys_sysinfo_get_value("system.abi_version") {
         Ok(ver) if ver == expected_abi => {
-            uprintln!("[init] Neon ABI v{}.{} verified", ver >> 16, ver & 0xFFFF);
+            uprintln!("[init] Quark ABI v{}.{} verified", ver >> 16, ver & 0xFFFF);
         }
         Ok(ver) => {
             uprintln!(
-                "[init] WARNING: Neon ABI version mismatch! kernel={:#x}, expected={:#x}",
+                "[init] WARNING: Quark ABI version mismatch! kernel={:#x}, expected={:#x}",
                 ver,
                 expected_abi
             );
@@ -550,7 +550,7 @@ fn main() -> usize {
     }
 
     uprintln!("-------------------------------------------------------");
-    uprintln!("[init] NeonOS Multiserver Core initialization complete!");
+    uprintln!("[init] QuarkOS Multiserver Core initialization complete!");
     uprintln!("-------------------------------------------------------");
 
     let mut data = IpcData::new();
@@ -591,4 +591,4 @@ fn main() -> usize {
     }
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

@@ -1,4 +1,4 @@
-/* Linker script for NeonOS ARM64 User-Space */
+/* Linker script for QuarkOS ARM64 User-Space */
 ENTRY(_start)
 
 SECTIONS

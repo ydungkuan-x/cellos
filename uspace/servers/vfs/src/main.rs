@@ -1,4 +1,4 @@
-//! NeonOS Virtual File System Server (`vfs`).
+//! QuarkOS Virtual File System Server (`vfs`).
 //!
 //! Provides file abstraction, mount points, file descriptors, and ramfs for user-space.
 
@@ -9,25 +9,25 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use neon_abi::ipc::{
+use quark_abi::ipc::{
     DATA_XFER_LIMIT, IPC_M_CONNECT_ME_TO, IPC_M_DATA_READ, IPC_M_DATA_WRITE, IPC_M_PHONE_HUNGUP,
 };
-use neon_abi::types::{CapHandle, TaskId, VirtAddr};
-use neon_abi::{AreaFlags, Errno};
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_abi::types::{CapHandle, TaskId, VirtAddr};
+use quark_abi::{AreaFlags, Errno};
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     BLK_GET_INFO, BLK_GET_SHM, BLK_READ_SECTOR, SERVICE_BLK, SERVICE_VFS, VFS_CLOSE, VFS_CREATE,
     VFS_LIST, VFS_OPEN, VFS_READ, VFS_READ_BULK, VFS_RING_BENCH, VFS_STAT, VFS_UNLINK, VFS_WRITE,
     VFS_WRITE_BULK,
 };
-use neon_ipc::ring::SpscShmRing;
-use neon_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
-use neon_rt::sync::FutexFence;
-use neon_rt::syscall::{
+use quark_ipc::ring::SpscShmRing;
+use quark_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
+use quark_rt::sync::FutexFence;
+use quark_rt::syscall::{
     sys_as_area_create, sys_as_area_destroy, sys_futex_wake, sys_ipc_share_out_for_call,
     sys_thread_create, sys_thread_exit,
 };
-use neon_rt::{print_str, uprintln};
+use quark_rt::{print_str, uprintln};
 
 static BENCH_BUSY: AtomicBool = AtomicBool::new(false);
 static BENCH_RING_VA: AtomicUsize = AtomicUsize::new(0);
@@ -69,12 +69,12 @@ const STATIC_FILES: [FileNode; 3] = [
     FileNode {
         path_hash: 1,
         name: b"/README.txt",
-        content: b"Welcome to NeonOS multiserver operating system!\n",
+        content: b"Welcome to QuarkOS multiserver operating system!\n",
     },
     FileNode {
         path_hash: 2,
         name: b"/etc/version",
-        content: b"NeonOS 0.1.0 (arm64, riscv64)\n",
+        content: b"QuarkOS 0.1.0 (arm64, riscv64)\n",
     },
     FileNode {
         path_hash: 3,
@@ -686,7 +686,7 @@ impl IpcServer for VfsServer {
 
 fn main() -> usize {
     uprintln!("=======================================================");
-    uprintln!("[vfs] NeonOS Virtual File System started (Service: {})", SERVICE_VFS);
+    uprintln!("[vfs] QuarkOS Virtual File System started (Service: {})", SERVICE_VFS);
     uprintln!("=======================================================");
 
     let ns_phone = Phone::ns();
@@ -696,4 +696,4 @@ fn main() -> usize {
     run_event_loop(vfs);
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

@@ -9,7 +9,7 @@
 extern crate alloc;
 
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use neon_abi::{Errno, PhysAddr};
+use quark_abi::{Errno, PhysAddr};
 use crate::hal::{IommuDomainId, IommuHal, Iova};
 
 pub const SMMU_IDR0: usize = 0x000;
@@ -65,8 +65,8 @@ mod hw {
     use alloc::collections::BTreeMap;
     use core::arch::asm;
     use core::sync::atomic::Ordering;
-    use neon_abi::mm::AreaFlags;
-    use neon_abi::{Errno, PhysAddr, VirtAddr};
+    use quark_abi::mm::AreaFlags;
+    use quark_abi::{Errno, PhysAddr, VirtAddr};
     use crate::generic::mm::{FRAME_ALLOCATOR, PAGE_SIZE};
     use crate::generic::synch::IrqSpinLock;
     use crate::hal::{phys_to_virt, CurrentMmu, IommuDomainId, Iova, MmuHal};

@@ -2,10 +2,10 @@
 
 use core::mem::size_of;
 use core::ptr::{read_volatile, write_volatile};
-use neon_abi::ddi::PhysMapReq;
-use neon_abi::types::{CapHandle, PhysAddr, VirtAddr};
-use neon_abi::{AreaFlags, Errno, PAGE_SIZE_4K};
-use neon_rt::syscall::{sys_as_area_destroy, sys_mmio_map_req};
+use quark_abi::ddi::PhysMapReq;
+use quark_abi::types::{CapHandle, PhysAddr, VirtAddr};
+use quark_abi::{AreaFlags, Errno, PAGE_SIZE_4K};
+use quark_rt::syscall::{sys_as_area_destroy, sys_mmio_map_req};
 use crate::device::find_mmio_cap;
 
 /// Full MMIO read/write memory barrier (`dsb sy` on ARM64, `fence iorw, iorw` on RISC-V).

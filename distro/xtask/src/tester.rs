@@ -24,12 +24,12 @@ fn milestones_for(
     let uname_pat = match arch {
         "arm64" => "[aarch64]",
         "riscv64" => "on riscv64 (RV64IMAC Sv39)",
-        _ => "NeonOS",
+        _ => "QuarkOS",
     };
 
     let mut m1_pats: Vec<String> = vec![
         "[kernel] Entered early kernel entry".into(),
-        "[NeonOS] Microkernel booted on".into(),
+        "[QuarkOS] Microkernel booted on".into(),
         "Higher-Half".into(),
         "[kernel] Bootstrapping initial user tasks: ns, init".into(),
     ];
@@ -56,9 +56,9 @@ fn milestones_for(
             name: "Milestone 2: Init Coordinator & Multiserver Task Spawning",
             patterns: [
                 "[kernel] Loading 'ns' (ELF) into user space...",
-                "[ns] NeonOS Naming Service Server started",
+                "[ns] QuarkOS Naming Service Server started",
                 "[kernel] Loading 'init' (ELF) into user space...",
-                "[init] NeonOS Multiserver Init Task started",
+                "[init] QuarkOS Multiserver Init Task started",
                 "[init] spawned devman",
                 "[init] spawned vfs",
                 "[init] spawned uart-drv",
@@ -71,7 +71,7 @@ fn milestones_for(
         Milestone {
             name: "Milestone 3: Typed DDI Discovery (SysinfoDevice + CapHandle + IRQ)",
             patterns: [
-                "[devman] NeonOS Device Manager started",
+                "[devman] QuarkOS Device Manager started",
                 "[uart-drv] SysinfoDevice(",
                 "[uart-drv] Mapped physical MMIO",
                 "[devman] Registered driver (Service: 4) as Device ID: 1",
@@ -85,7 +85,7 @@ fn milestones_for(
         Milestone {
             name: "Milestone 4: User Shell (nsh) Architecture & VFS (including IPC_M_DATA_WRITE >4B)",
             patterns: [
-                "Neon User Shell (nsh) v0.1.0",
+                "Quark User Shell (nsh) v0.1.0",
                 uname_pat,
                 "/README.txt",
                 "/etc/version",
@@ -129,7 +129,7 @@ fn milestones_for(
                 "[fb-drv] Registered service 'fb'",
                 "[input-drv] Registered service 'input'",
                 "[display] Registered SERVICE_DISPLAY",
-                "[desktop] NeonOS Symbian S60 GUI rendered via pure IPC!",
+                "[desktop] QuarkOS Symbian S60 GUI rendered via pure IPC!",
                 "[desktop] Benchmark: zero-copy swapchain frame0=",
                 "[demo3d] SMP 3D speedup:",
                 "[demo3d] 60 frames",
@@ -194,7 +194,7 @@ fn run_profile_test(
     println!("-----------------------------------------------------------");
 
     let serial_arg = format!("file:{}", log_filename);
-    let rel_img = format!("dist/{}/neon.img", arch);
+    let rel_img = format!("dist/{}/quark.img", arch);
     let rel_initrd = format!("dist/{}/initrd.tar", arch);
 
     let mut cmd = match arch {
@@ -333,7 +333,7 @@ pub fn test_all(
 ) -> io::Result<bool> {
     println!("===========================================================");
     println!(
-        " NeonOS Distro Automated QEMU CI Matrix (2 Archs, {}, smp={}, gic=v{}, arm64_cpu={}, iommu={}) ",
+        " QuarkOS Distro Automated QEMU CI Matrix (2 Archs, {}, smp={}, gic=v{}, arm64_cpu={}, iommu={}) ",
         if release { "release" } else { "debug" },
         smp,
         gic_version,

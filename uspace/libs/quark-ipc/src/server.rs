@@ -1,9 +1,9 @@
-//! Server-side NeonOS IPC Answerbox and Request Dispatcher.
+//! Server-side QuarkOS IPC Answerbox and Request Dispatcher.
 
-use neon_abi::ipc::{IpcData, IPC_CALL_NOTIF, IPC_M_CONNECT_ME_TO};
-use neon_abi::types::{CapHandle, TaskId};
-use neon_abi::Errno;
-use neon_rt::syscall::{
+use quark_abi::ipc::{IpcData, IPC_CALL_NOTIF, IPC_M_CONNECT_ME_TO};
+use quark_abi::types::{CapHandle, TaskId};
+use quark_abi::Errno;
+use quark_rt::syscall::{
     decode_raw_errno, sys_ipc_answer, sys_ipc_forward, sys_ipc_read_call_data, sys_ipc_wait_call,
 };
 

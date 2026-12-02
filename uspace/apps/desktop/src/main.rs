@@ -1,4 +1,4 @@
-//! NeonOS Symbian S60 Desktop Environment (`desktop`).
+//! QuarkOS Symbian S60 Desktop Environment (`desktop`).
 //!
 //! Pure user-space graphical application communicating strictly over IPC with
 //! `servers/display` (which in turn composites onto `fb-drv` and receives events
@@ -13,21 +13,21 @@
 extern crate alloc;
 
 use alloc::string::String;
-use neon_abi::types::VirtAddr;
-use neon_gui::{
+use quark_abi::types::VirtAddr;
+use quark_gui::{
     Color, Surface, COLOR_BLACK, COLOR_CALC_DISPLAY, COLOR_LIGHT_GRAY,
     COLOR_SYMBIAN_BG_BOT, COLOR_SYMBIAN_BG_TOP, COLOR_SYMBIAN_BUTTON_BOT,
     COLOR_SYMBIAN_BUTTON_TOP, COLOR_SYMBIAN_CYAN, COLOR_SYMBIAN_GOLD,
     COLOR_SYMBIAN_GREEN, COLOR_SYMBIAN_HEADER_BOT, COLOR_SYMBIAN_HEADER_TOP,
     COLOR_TERMINAL_BG, COLOR_TERMINAL_FG, COLOR_WHITE,
 };
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     DISPLAY_CREATE_WINDOW, DISPLAY_GET_EVENT, DISPLAY_GET_SHM, DISPLAY_UPDATE_WINDOW,
     INPUT_EV_BTN, INPUT_EV_CHAR, SERVICE_DISPLAY, SWAPCHAIN_HEADER_BYTES, SwapchainShmHeader,
 };
-use neon_rt::syscall::{sys_clock_monotonic_ns, sys_thread_usleep};
-use neon_rt::uprintln;
+use quark_rt::syscall::{sys_clock_monotonic_ns, sys_thread_usleep};
+use quark_rt::uprintln;
 
 const SCREEN_W: usize = 480;
 const SCREEN_H: usize = 640;
@@ -113,7 +113,7 @@ impl SymbianDesktop {
         c.draw_3d_bevel(32, 7, 34, 18, true);
         c.fill_rect(33, 8, 32, 16, Color(0xFF00_2850));
         c.draw_text(35, 9, "3.5G", COLOR_SYMBIAN_CYAN, None);
-        c.draw_text(72, 9, "CellOS NeonOS", COLOR_WHITE, None);
+        c.draw_text(72, 9, "CellOS QuarkOS", COLOR_WHITE, None);
         c.draw_text(230, 9, "General", COLOR_LIGHT_GRAY, None);
         c.draw_3d_bevel(370, 8, 34, 17, false);
         for b in 0..5 {
@@ -149,7 +149,7 @@ impl SymbianDesktop {
         c.draw_text(TERM_X + 8, TERM_Y + 4, ">_ Terminal Shell - hsh (S60 v0.1)", COLOR_WHITE, None);
         c.fill_rect(TERM_X, TERM_Y + 24, TERM_W, TERM_H - 24, COLOR_TERMINAL_BG);
         c.draw_3d_bevel(TERM_X, TERM_Y, TERM_W, TERM_H, false);
-        c.draw_text(TERM_X + 8, TERM_Y + 30, "Symbian OS (NeonOS Microkernel S60 Port)", COLOR_TERMINAL_FG, Some(COLOR_TERMINAL_BG));
+        c.draw_text(TERM_X + 8, TERM_Y + 30, "Symbian OS (QuarkOS Microkernel S60 Port)", COLOR_TERMINAL_FG, Some(COLOR_TERMINAL_BG));
         c.draw_text(TERM_X + 8, TERM_Y + 48, "Drivers: fb-drv, input-drv (User DDI/IPC)", COLOR_TERMINAL_FG, Some(COLOR_TERMINAL_BG));
         c.draw_text(TERM_X + 8, TERM_Y + 66, "root@symbian:/# ", COLOR_SYMBIAN_CYAN, Some(COLOR_TERMINAL_BG));
         c.draw_text(TERM_X + 8 + 16 * 8, TERM_Y + 66, &self.term_line, COLOR_WHITE, Some(COLOR_TERMINAL_BG));
@@ -191,7 +191,7 @@ impl SymbianDesktop {
         c.draw_text(SYS_X + 8, SYS_Y + 3, "Device Info", COLOR_WHITE, None);
         c.fill_rect(SYS_X, SYS_Y + 22, SYS_W, SYS_H - 22, Color(0xFF08_1E33));
         c.draw_3d_bevel(SYS_X, SYS_Y, SYS_W, SYS_H, false);
-        c.draw_text(SYS_X + 8, SYS_Y + 36, "Model: Nokia NeonOS", COLOR_WHITE, None);
+        c.draw_text(SYS_X + 8, SYS_Y + 36, "Model: Nokia QuarkOS", COLOR_WHITE, None);
         c.draw_text(SYS_X + 8, SYS_Y + 60, "OS: Symbian S60/Rust", COLOR_SYMBIAN_CYAN, None);
         c.draw_text(SYS_X + 8, SYS_Y + 84, "Kernel: True Microkernel", COLOR_SYMBIAN_GREEN, None);
         c.draw_text(SYS_X + 8, SYS_Y + 108, "Display: 480x640 IPC", COLOR_LIGHT_GRAY, None);
@@ -329,7 +329,7 @@ fn eval_simple_expr(expr: &str) -> Option<i64> {
 }
 
 fn main() -> usize {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     uprintln!("=======================================================");
     uprintln!("[desktop] Launching Symbian S60 User-Space Desktop...");
     uprintln!("=======================================================");
@@ -404,7 +404,7 @@ fn main() -> usize {
         }
     }
 
-    uprintln!("[desktop] NeonOS Symbian S60 GUI rendered via pure IPC!");
+    uprintln!("[desktop] QuarkOS Symbian S60 GUI rendered via pure IPC!");
     uprintln!(
         "[desktop] Benchmark: zero-copy swapchain frame0={} us ({})",
         render_us,
@@ -461,4 +461,4 @@ fn main() -> usize {
     }
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

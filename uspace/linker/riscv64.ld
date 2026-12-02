@@ -1,4 +1,4 @@
-/* Linker script for NeonOS RISC-V 64 User-Space */
+/* Linker script for QuarkOS RISC-V 64 User-Space */
 ENTRY(_start)
 
 SECTIONS

@@ -1,7 +1,7 @@
 //! User-space memory validation and copy primitives.
 
-use neon_abi::mm::AreaFlags;
-use neon_abi::{Errno, VirtAddr};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{Errno, VirtAddr};
 use crate::generic::mm::as_space::{is_valid_user_range, AddressSpace};
 use crate::generic::mm::PAGE_SIZE;
 use crate::generic::proc::sys::curr_task;

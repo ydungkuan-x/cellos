@@ -3,8 +3,8 @@
 #[cfg(target_arch = "riscv64")]
 use core::arch::asm;
 use core::sync::atomic::{AtomicU64, Ordering};
-use neon_abi::mm::AreaFlags;
-use neon_abi::{Asid, Errno, MemMap, PhysAddr, VirtAddr};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{Asid, Errno, MemMap, PhysAddr, VirtAddr};
 use crate::generic::mm::FRAME_ALLOCATOR;
 use crate::hal::{phys_to_virt, virt_to_phys, MmuHal, PageSize};
 use crate::kprintln;
@@ -271,7 +271,7 @@ impl MmuHal for Riscv64Mmu {
             let kstack_vpn2 = (crate::hal::KSTACK_REGION_BASE >> 30) & 0x1FF;
             l2[kstack_vpn2] = pa_to_pte(virt_to_phys((&raw const RISCV64_KSTACK_L1.0) as usize), PTE_V);
 
-            for i in 0..memmap.cnt.min(neon_abi::boot::MEMMAP_MAX_RECORDS) {
+            for i in 0..memmap.cnt.min(quark_abi::boot::MEMMAP_MAX_RECORDS) {
                 let z = &memmap.zones[i];
                 let mut pa = z.start.as_u64() & !0x3FFF_FFFF;
                 let end = z.start.as_u64().saturating_add(z.size);

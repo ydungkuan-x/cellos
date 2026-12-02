@@ -1,7 +1,7 @@
 //! Hardware Address Space Identifier (ASID) allocator with generation rollover.
 
 use core::sync::atomic::{AtomicU64, Ordering};
-use neon_abi::Asid;
+use quark_abi::Asid;
 use crate::generic::synch::IrqSpinLock;
 use crate::hal::{CurrentMmu, MmuHal};
 

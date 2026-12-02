@@ -4,13 +4,13 @@ extern crate alloc;
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use neon_abi::ipc::{
+use quark_abi::ipc::{
     IpcAnswer, IpcCall, IpcData, DATA_XFER_LIMIT, IPC_CALL_ANSWERED, IPC_CALL_ATTACH_CAP,
     IPC_CALL_DISCARD_ANSWER, IPC_CALL_FORWARDED, IPC_CALL_NOTIF, IPC_M_CONNECT_ME_TO,
     IPC_M_CONNECT_TO_ME, IPC_M_DATA_READ, IPC_M_DATA_WRITE, IPC_M_SHARE_IN, IPC_M_SHARE_OUT,
 };
-use neon_abi::mm::AreaFlags;
-use neon_abi::{CapHandle, CapRights, Errno, TaskId, VirtAddr, CAP_NIL, PHONE_NS};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{CapHandle, CapRights, Errno, TaskId, VirtAddr, CAP_NIL, PHONE_NS};
 use crate::generic::cap::CapObject;
 use crate::generic::ddi::{consume_shm, lookup_shm, register_shm_mint, ShmOffer};
 use crate::generic::ipc::{Answerbox, Phone};

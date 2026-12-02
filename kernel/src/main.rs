@@ -1,4 +1,4 @@
-//! NeonOS Microkernel Main Entry (`#![no_std]`, `#![no_main]`).
+//! QuarkOS Microkernel Main Entry (`#![no_std]`, `#![no_main]`).
 
 #![no_std]
 #![no_main]

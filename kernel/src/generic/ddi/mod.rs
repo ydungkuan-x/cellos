@@ -8,7 +8,7 @@ pub mod sys;
 use alloc::collections::BTreeMap;
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use neon_abi::{CapHandle, Errno, PhysAddr, TaskId, VirtAddr};
+use quark_abi::{CapHandle, Errno, PhysAddr, TaskId, VirtAddr};
 use crate::generic::ipc::Answerbox;
 use crate::generic::mm::VmoObject;
 use crate::generic::synch::{IrqSpinLock, Mutex};
@@ -117,7 +117,7 @@ pub struct ShmOffer {
     pub src_vaddr: VirtAddr,
     pub paddr: PhysAddr,
     pub size: usize,
-    pub area_flags: neon_abi::mm::AreaFlags,
+    pub area_flags: quark_abi::mm::AreaFlags,
 }
 
 pub static SHM_REGISTRY: Mutex<BTreeMap<usize, ShmOffer>> = Mutex::new(BTreeMap::new());

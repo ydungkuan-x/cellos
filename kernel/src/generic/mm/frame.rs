@@ -4,8 +4,8 @@
 //! and dynamically placed metadata carved from the first boot-mapped RAM region so kernels
 //! support 1 GiB - 8 GiB+ physical RAM without bloating `.bss`.
 
-use neon_abi::boot::{MemMap, MemType};
-use neon_abi::PhysAddr;
+use quark_abi::boot::{MemMap, MemType};
+use quark_abi::PhysAddr;
 use crate::generic::synch::IrqSpinLock;
 
 pub const PAGE_SIZE: usize = 4096;

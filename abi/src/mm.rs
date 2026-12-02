@@ -1,4 +1,4 @@
-//! NeonOS Address Space Area and Page permission flags.
+//! QuarkOS Address Space Area and Page permission flags.
 
 use crate::types::VirtAddr;
 

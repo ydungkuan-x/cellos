@@ -2,7 +2,7 @@
 
 extern crate alloc;
 
-use neon_abi::{BootInfo, MemType, MemZone, PhysAddr, BOOTINFO_MAGIC};
+use quark_abi::{BootInfo, MemType, MemZone, PhysAddr, BOOTINFO_MAGIC};
 use crate::hal::{ConsoleHal, CpuHal, CurrentConsole, CurrentCpu, CurrentInterrupt, CurrentMmu, InterruptHal, MmuHal};
 use crate::kprintln;
 
@@ -93,11 +93,11 @@ pub fn kernel_main(boot_info: &BootInfo) -> ! {
     };
 
     kprintln!("=======================================================");
-    kprintln!("[NeonOS] Microkernel booted on {} | RAM: {} MB", CurrentCpu::ARCH_NAME, total_ram_mb);
+    kprintln!("[QuarkOS] Microkernel booted on {} | RAM: {} MB", CurrentCpu::ARCH_NAME, total_ram_mb);
     kprintln!("=======================================================");
     kprintln!("[kernel] CPU Core: {}, Magic: {:#018x}", CurrentCpu::cpu_id(), boot_info.magic);
 
-    for i in 0..boot_info.memmap.cnt.min(neon_abi::boot::MEMMAP_MAX_RECORDS) {
+    for i in 0..boot_info.memmap.cnt.min(quark_abi::boot::MEMMAP_MAX_RECORDS) {
         let z = &boot_info.memmap.zones[i];
         kprintln!(
             "  Zone #{}: {:#018x} - {:#018x} ({} MB) [{:?}]",
@@ -109,7 +109,7 @@ pub fn kernel_main(boot_info: &BootInfo) -> ! {
         );
     }
 
-    for i in 0..boot_info.taskmap.cnt.min(neon_abi::boot::TASKMAP_MAX_RECORDS) {
+    for i in 0..boot_info.taskmap.cnt.min(quark_abi::boot::TASKMAP_MAX_RECORDS) {
         let t = &boot_info.taskmap.tasks[i];
         let nlen = t.name.iter().position(|&c| c == 0).unwrap_or(t.name.len());
         let name = core::str::from_utf8(&t.name[..nlen]).unwrap_or("<invalid>");

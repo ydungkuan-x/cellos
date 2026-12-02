@@ -1,4 +1,4 @@
-//! NeonOS IPC (Inter-Process Communication) protocol definitions.
+//! QuarkOS IPC (Inter-Process Communication) protocol definitions.
 
 use crate::errno::Errno;
 use crate::types::{CapHandle, TaskId};

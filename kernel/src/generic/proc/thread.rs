@@ -1,10 +1,10 @@
-//! Thread structure representing a kernel or user-mode execution flow in NeonOS.
+//! Thread structure representing a kernel or user-mode execution flow in QuarkOS.
 
 extern crate alloc;
 
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use neon_abi::{Errno, ThreadId, VirtAddr};
+use quark_abi::{Errno, ThreadId, VirtAddr};
 use crate::generic::mm::KernelStack;
 use crate::hal::{ArchContext, CpuHal, CurrentCpu};
 use super::task::Task;

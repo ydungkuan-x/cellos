@@ -2,7 +2,7 @@
 
 use core::alloc::{GlobalAlloc, Layout};
 use core::ptr::NonNull;
-use neon_abi::PhysAddr;
+use quark_abi::PhysAddr;
 use crate::generic::mm::frame::{FRAME_ALLOCATOR, MAX_ORDER, PAGE_SIZE};
 use crate::generic::proc::percpu::MAX_CPUS;
 use crate::generic::synch::IrqSpinLock;

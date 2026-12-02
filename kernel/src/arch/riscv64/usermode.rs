@@ -2,7 +2,7 @@
 
 #[cfg(target_arch = "riscv64")]
 use core::arch::asm;
-use neon_abi::{Asid, PhysAddr, VirtAddr};
+use quark_abi::{Asid, PhysAddr, VirtAddr};
 use crate::arch::riscv64::Riscv64Mmu;
 use crate::hal::MmuHal;
 

@@ -1,7 +1,7 @@
-//! Hardware Abstraction Layer (HAL) for NeonOS Microkernel.
+//! Hardware Abstraction Layer (HAL) for QuarkOS Microkernel.
 
-use neon_abi::mm::AreaFlags;
-use neon_abi::{Asid, Errno, MemMap, PhysAddr, VirtAddr};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{Asid, Errno, MemMap, PhysAddr, VirtAddr};
 
 #[cfg(target_arch = "aarch64")]
 pub const KERNEL_VIRT_OFFSET: u64 = 0xFFFF_0000_0000_0000;

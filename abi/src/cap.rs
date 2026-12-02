@@ -1,4 +1,4 @@
-//! Capability primitives and access rights (`NeonOS` ABI).
+//! Capability primitives and access rights (`QuarkOS` ABI).
 
 pub use crate::types::CapHandle;
 

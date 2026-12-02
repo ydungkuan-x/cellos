@@ -1,4 +1,4 @@
-//! Task structure representing a NeonOS process with weak registry lookup.
+//! Task structure representing a QuarkOS process with weak registry lookup.
 //!
 
 extern crate alloc;
@@ -6,7 +6,7 @@ extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::sync::{Arc, Weak};
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use neon_abi::{Asid, CapRights, Errno, TaskId, PHONE_NS};
+use quark_abi::{Asid, CapRights, Errno, TaskId, PHONE_NS};
 use crate::generic::cap::{CapObject, CapTable};
 use crate::generic::ipc::{get_ipc_box_0, Answerbox, Phone};
 use crate::generic::mm::AddressSpace;
@@ -19,7 +19,7 @@ pub struct Task {
     pub id: TaskId,
     pub name: &'static str,
     custom_name: IrqSpinLock<([u8; 32], usize)>,
-    pub root_pt: neon_abi::PhysAddr,
+    pub root_pt: quark_abi::PhysAddr,
     asid_epoch: Option<Arc<AtomicU64>>,
     pub as_space: Arc<Mutex<AddressSpace>>,
     pub cap_table: Arc<IrqSpinLock<CapTable>>,
@@ -81,7 +81,7 @@ impl Task {
         let Some(exc_box) = self.exception_box.as_ref() else {
             return;
         };
-        let mut call = neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_M_TASK_CRASHED);
+        let mut call = quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_M_TASK_CRASHED);
         call.args[0] = self.id.as_u64() as usize;
         call.args[1] = pc;
         call.args[2] = fault_addr;
@@ -89,7 +89,7 @@ impl Task {
         let mut item = crate::generic::ipc::IpcCallItem::new(
             call,
             None,
-            neon_abi::ipc::IPC_CALL_NOTIF | neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+            quark_abi::ipc::IPC_CALL_NOTIF | quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
         );
         item.sender_task_id = self.id;
         let _ = exc_box.lock().try_enqueue_call(item, None);

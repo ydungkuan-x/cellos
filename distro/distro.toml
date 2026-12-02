@@ -1,7 +1,7 @@
-# NeonOS Distribution Manifest (Pure 64-bit Userspace Packaging)
+# QuarkOS Distribution Manifest (Pure 64-bit Userspace Packaging)
 
 [distro]
-name = "NeonOS"
+name = "QuarkOS"
 version = "0.1.0"
 default_profile = "desktop"
 bundle_kernel_in_initrd = false

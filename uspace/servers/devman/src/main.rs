@@ -1,15 +1,15 @@
-//! NeonOS Device Manager Server (`devman`).
+//! QuarkOS Device Manager Server (`devman`).
 //!
 //! Manages hardware device tree, matches drivers, and coordinates driver registration.
 
 #![no_std]
 #![no_main]
 
-use neon_abi::Errno;
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{DEVMAN_GET_DEVICE, DEVMAN_REGISTER_DRIVER, SERVICE_DEVMAN};
-use neon_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
-use neon_rt::uprintln;
+use quark_abi::Errno;
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{DEVMAN_GET_DEVICE, DEVMAN_REGISTER_DRIVER, SERVICE_DEVMAN};
+use quark_ipc::server::{Answerbox, IpcCallItem, IpcServer, run_event_loop};
+use quark_rt::uprintln;
 
 const MAX_DEVICES: usize = 16;
 
@@ -99,7 +99,7 @@ impl IpcServer for DeviceManager {
 
 fn main() -> usize {
     uprintln!("=======================================================");
-    uprintln!("[devman] NeonOS Device Manager started (Service: {})", SERVICE_DEVMAN);
+    uprintln!("[devman] QuarkOS Device Manager started (Service: {})", SERVICE_DEVMAN);
     uprintln!("=======================================================");
 
     // Register with Naming Service via standard IPC_M_CONNECT_TO_ME
@@ -110,4 +110,4 @@ fn main() -> usize {
     run_event_loop(devman);
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

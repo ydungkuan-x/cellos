@@ -1,4 +1,4 @@
-//! NeonOS User-space Driver Framework (`neon-drv`).
+//! QuarkOS User-space Driver Framework (`quark-drv`).
 
 #![no_std]
 

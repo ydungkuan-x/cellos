@@ -1,4 +1,4 @@
-//! NeonOS Distro Packaging, Image Building and QEMU CI Runner CLI.
+//! QuarkOS Distro Packaging, Image Building and QEMU CI Runner CLI.
 
 pub mod builder;
 pub mod config;
@@ -13,7 +13,7 @@ use runner::run_qemu;
 use tester::{test_all, test_arch};
 
 fn print_usage() {
-    println!("NeonOS Build, Initrd & QEMU CI CLI (distro/xtask)");
+    println!("QuarkOS Build, Initrd & QEMU CI CLI (distro/xtask)");
     println!("Usage:");
     println!("  cargo xtask build   --arch <arm64|riscv64|all> [--profile <minimal|desktop>] [--release] [--skip-kernel] [--skip-uspace]");
     println!("  cargo xtask package --arch <arm64|riscv64|all> [--profile <minimal|desktop>] [--release]");

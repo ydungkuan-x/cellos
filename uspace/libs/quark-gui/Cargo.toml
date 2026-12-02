@@ -1,0 +1,8 @@
+[package]
+name = "quark-gui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+quark-abi = { workspace = true }
+quark-rt = { path = "../quark-rt" }

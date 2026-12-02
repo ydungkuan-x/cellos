@@ -6,10 +6,10 @@ extern crate alloc;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use neon_abi::ddi::{DmaPinReq, DmaSgEntry};
-use neon_abi::ipc::{IpcAnswer, IpcCall, IPC_CALL_ANSWERED, IPC_M_PHONE_HUNGUP};
-use neon_abi::mm::AreaFlags;
-use neon_abi::{CapHandle, CapRights, Errno, PhysAddr, VirtAddr, CAP_NIL};
+use quark_abi::ddi::{DmaPinReq, DmaSgEntry};
+use quark_abi::ipc::{IpcAnswer, IpcCall, IPC_CALL_ANSWERED, IPC_M_PHONE_HUNGUP};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{CapHandle, CapRights, Errno, PhysAddr, VirtAddr, CAP_NIL};
 use crate::generic::cap::{CapObject, DmaCap, IrqObject, MmioCap};
 use crate::generic::ddi::sys::{sys_dma_pin, sys_dma_unpin};
 use crate::generic::ddi::{ack_irq, register_irq, IrqRegistration};
@@ -248,7 +248,7 @@ fn test_mmu_and_isolation() {
 
     let mut buf1 = [0u8; 8];
     let mut buf2 = [0u8; 8];
-    assert_ne!(as1.asid(), neon_abi::Asid(0));
+    assert_ne!(as1.asid(), quark_abi::Asid(0));
     assert_ne!(as1.asid(), as2.asid());
     CurrentMmu::switch_address_space(as1.root_pt, as1.asid());
     copy_to_user(&as1, va, b"TASK-AS1").expect("write as1");
@@ -277,7 +277,7 @@ fn test_mmu_and_isolation() {
     copy_from_user(&as1, &mut buf1, va).expect("read shared");
     assert_eq!(&buf1, b"SHM-DATA");
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     as2.unmap_area(shm_va).expect("unmap shm");
     assert_eq!(Arc::strong_count(&as1.find_area(va).unwrap().vmo), 1);
     assert_eq!(FRAME_ALLOCATOR.lock().refcount(pa1), 1);
@@ -636,7 +636,7 @@ fn test_capability_enforcement() {
 
 fn test_task_cleanup_no_leak() {
     let free_before = FRAME_ALLOCATOR.lock().free_count();
-    let peer_box = Arc::new(IrqSpinLock::new(Answerbox::new(neon_abi::TaskId::new(999))));
+    let peer_box = Arc::new(IrqSpinLock::new(Answerbox::new(quark_abi::TaskId::new(999))));
     let phone: Arc<IrqSpinLock<Phone>>;
     let task_id;
 
@@ -778,7 +778,7 @@ fn dmapin_worker() {
     sys_dma_pin(req_va.as_usize()).expect("sys_dma_pin 2");
     assert_eq!(FRAME_ALLOCATOR.lock().refcount(pa2), 2, "pin must retain pa2");
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     DMAPIN_OK.store(true, Ordering::Release);
     DMAPIN_DONE.store(true, Ordering::Release);
 }
@@ -909,7 +909,7 @@ fn test_vmo_lazy_share() {
     assert_eq!(&buf, b"VMO-LAZY");
 
     // Unmapping Task A keeps lazy frame alive for Task B via VmoObject Arc.
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     as1.unmap_area(va1).expect("unmap as1 lazy area");
     assert_eq!(FRAME_ALLOCATOR.lock().refcount(pa_lazy), 1);
     CurrentMmu::switch_address_space(as2.root_pt, as2.asid());
@@ -917,7 +917,7 @@ fn test_vmo_lazy_share() {
     copy_from_user(&as2, &mut buf2, va2.offset(PAGE_SIZE)).expect("read surviving VMO in as2");
     assert_eq!(&buf2, b"VMO-LAZY");
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     as2.unmap_area(va2).expect("unmap as2 lazy area");
     assert_eq!(FRAME_ALLOCATOR.lock().refcount(pa_lazy), 0);
     drop(as1);
@@ -982,7 +982,7 @@ fn syscall5_worker() {
     use crate::generic::proc::sys::{curr_task, sys_task_kill, sys_task_set_name, sys_thread_set_priority};
     use crate::generic::proc::task::get_task;
     use crate::generic::syscall::copy::copy_to_curr_user;
-    use neon_abi::TaskId;
+    use quark_abi::TaskId;
 
     let task = curr_task().expect("syscall5 worker must have Task");
 
@@ -1069,7 +1069,7 @@ fn syscall5_worker() {
     assert_eq!(sys_task_kill(victim_id as usize), Ok(0));
     assert!(get_task(TaskId::new(victim_id)).is_none(), "victim must be removed from registry");
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     SYSCALL5_OK.store(true, Ordering::Release);
     SYSCALL5_DONE.store(true, Ordering::Release);
 }
@@ -1151,7 +1151,7 @@ fn test_hardening_elf_quotas_abi() {
     let free_before = FRAME_ALLOCATOR.lock().free_count();
     assert_eq!(
         crate::generic::sysinfo::query_value("system.abi_version"),
-        Some(neon_abi::NEON_ABI_VERSION as u64)
+        Some(quark_abi::QUARK_ABI_VERSION as u64)
     );
     assert_eq!(
         FRAME_ALLOCATOR.lock().user_allocatable_frames(),
@@ -1159,9 +1159,9 @@ fn test_hardening_elf_quotas_abi() {
     );
 
     #[cfg(target_arch = "aarch64")]
-    let (good_m, bad_m) = (neon_abi::arch::arm64::ELF_MACHINE, neon_abi::arch::riscv64::ELF_MACHINE);
+    let (good_m, bad_m) = (quark_abi::arch::arm64::ELF_MACHINE, quark_abi::arch::riscv64::ELF_MACHINE);
     #[cfg(target_arch = "riscv64")]
-    let (good_m, bad_m) = (neon_abi::arch::riscv64::ELF_MACHINE, neon_abi::arch::arm64::ELF_MACHINE);
+    let (good_m, bad_m) = (quark_abi::arch::riscv64::ELF_MACHINE, quark_abi::arch::arm64::ELF_MACHINE);
 
     assert_eq!(
         ElfBinary::parse(&build_synthetic_elf(bad_m, 64, 56, 1, 0, PAGE_SIZE as u64)).err(),
@@ -1340,7 +1340,7 @@ fn p0_exit_peer_worker() {
     while !task.is_killed() {
         core::hint::spin_loop();
     }
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
 }
 
 fn test_p0_multithread_task_exit_smp() {
@@ -1437,7 +1437,7 @@ fn test_p0_arm64_fault_preserves_el0_spsr() {
 }
 
 static P1_SHM_DONE: AtomicUsize = AtomicUsize::new(0);
-static P1_SHM_CTX: Spinlock<Option<(neon_abi::CapHandle, neon_abi::CapHandle, alloc::sync::Arc<crate::generic::proc::task::Task>, alloc::sync::Arc<crate::generic::proc::task::Task>)>> = Spinlock::new(None);
+static P1_SHM_CTX: Spinlock<Option<(quark_abi::CapHandle, quark_abi::CapHandle, alloc::sync::Arc<crate::generic::proc::task::Task>, alloc::sync::Arc<crate::generic::proc::task::Task>)>> = Spinlock::new(None);
 
 fn p1_shm_src_worker() {
     let ph_src = {
@@ -1445,10 +1445,10 @@ fn p1_shm_src_worker() {
         g.as_ref().expect("P1_SHM_CTX").0
     };
     let ph_discard = (ph_src.0 as usize)
-        | ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32);
+        | ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32);
     let r_ro = crate::generic::ipc::sys::sys_ipc_call(
         ph_discard,
-        neon_abi::ipc::IPC_M_SHARE_OUT,
+        quark_abi::ipc::IPC_M_SHARE_OUT,
         0x0040_0000,
         0,
         2 * PAGE_SIZE,
@@ -1457,7 +1457,7 @@ fn p1_shm_src_worker() {
     assert!(r_ro.is_ok(), "P1 SHM OUT of RO area must enqueue offer");
     let r_rx = crate::generic::ipc::sys::sys_ipc_call(
         ph_discard,
-        neon_abi::ipc::IPC_M_SHARE_OUT,
+        quark_abi::ipc::IPC_M_SHARE_OUT,
         0x0044_0000,
         0,
         PAGE_SIZE,
@@ -1489,10 +1489,10 @@ fn p1_shm_dst_worker() {
         .args[1];
 
     let ph_discard = (ph_dst.0 as usize)
-        | ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32);
+        | ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32);
     let va_ro = crate::generic::ipc::sys::sys_ipc_call(
         ph_discard,
-        neon_abi::ipc::IPC_M_SHARE_IN,
+        quark_abi::ipc::IPC_M_SHARE_IN,
         0,
         tok_ro,
         0,
@@ -1511,7 +1511,7 @@ fn p1_shm_dst_worker() {
 
     let va_rx = crate::generic::ipc::sys::sys_ipc_call(
         ph_discard,
-        neon_abi::ipc::IPC_M_SHARE_IN,
+        quark_abi::ipc::IPC_M_SHARE_IN,
         0,
         tok_rx,
         0,
@@ -1790,7 +1790,7 @@ fn p1_asid_rollover_worker() {
         let uas = AddressSpace::new_user().expect("alloc user AS in ASID rollover test");
         CurrentMmu::switch_address_space(uas.root_pt, uas.asid());
         crate::generic::proc::sync_asid_generation_if_needed();
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
         drop(uas);
         if i % 16 == 0 {
             schedule_yield();
@@ -1840,7 +1840,7 @@ fn test_p1_asid_rollover_and_riscv_asidlen() {
 }
 
 static P1_GRANT_DONE: AtomicUsize = AtomicUsize::new(0);
-static P1_GRANT_CTX: Spinlock<Option<(neon_abi::TaskId, neon_abi::CapHandle, neon_abi::TaskId, neon_abi::CapHandle)>> = Spinlock::new(None);
+static P1_GRANT_CTX: Spinlock<Option<(quark_abi::TaskId, quark_abi::CapHandle, quark_abi::TaskId, quark_abi::CapHandle)>> = Spinlock::new(None);
 
 fn p1_cap_grant_worker_a() {
     let (_, ha, dst_id, _) = P1_GRANT_CTX.lock().expect("P1_GRANT_CTX");
@@ -2060,12 +2060,12 @@ fn test_p2_pt_reclaim_on_sparse_unmap() {
 }
 
 static P2_DOS_DONE: AtomicBool = AtomicBool::new(false);
-static P2_DOS_CTX: Spinlock<Option<(neon_abi::CapHandle, neon_abi::TaskId, neon_abi::TaskId, alloc::sync::Arc<crate::generic::synch::Mutex<crate::generic::mm::VmoObject>>)>> = Spinlock::new(None);
+static P2_DOS_CTX: Spinlock<Option<(quark_abi::CapHandle, quark_abi::TaskId, quark_abi::TaskId, alloc::sync::Arc<crate::generic::synch::Mutex<crate::generic::mm::VmoObject>>)>> = Spinlock::new(None);
 
 fn p2_dos_cli_worker() {
     use crate::generic::ddi::{consume_shm, register_shm_mint, ShmOffer, MAX_SHM_OFFERS_PER_TASK};
     use crate::generic::ipc::answerbox::MAX_PENDING_IPC_CALLS;
-    use neon_abi::ipc::{IPC_CALL_DISCARD_ANSWER, IPC_M_DATA_WRITE};
+    use quark_abi::ipc::{IPC_CALL_DISCARD_ANSWER, IPC_M_DATA_WRITE};
 
     let (ph, cli_id, srv_id, vmo) = P2_DOS_CTX.lock().as_ref().expect("P2_DOS_CTX").clone();
     let ph_discard = (ph.0 as usize) | ((IPC_CALL_DISCARD_ANSWER as usize) << 32);
@@ -2272,7 +2272,7 @@ fn p2_sysinfo_worker() {
         let _ = task.cap_table.lock().revoke(h);
     }
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     P2_SYSINFO_DONE.store(true, Ordering::Release);
 }
 
@@ -2320,9 +2320,9 @@ fn test_p2_sysinfo_cap_and_elf_entry() {
     drop(t);
 
     #[cfg(target_arch = "aarch64")]
-    let machine = neon_abi::arch::arm64::ELF_MACHINE;
+    let machine = quark_abi::arch::arm64::ELF_MACHINE;
     #[cfg(target_arch = "riscv64")]
-    let machine = neon_abi::arch::riscv64::ELF_MACHINE;
+    let machine = quark_abi::arch::riscv64::ELF_MACHINE;
 
     {
         let bytes_nx = build_p2_elf_with_entry(machine, 0x20_0000, 6);
@@ -2338,7 +2338,7 @@ fn test_p2_sysinfo_cap_and_elf_entry() {
     }
     {
         let (guard_sample, _, _) =
-            crate::generic::elf::compute_user_stack_layout(neon_abi::TaskId::new(999));
+            crate::generic::elf::compute_user_stack_layout(quark_abi::TaskId::new(999));
         let bytes_guard = build_p2_elf_with_entry(machine, guard_sample as u64, 5);
         let elf_guard = ElfBinary::parse(&bytes_guard).expect("parse guard entry elf");
         let mut as_guard = AddressSpace::new_user().expect("as_guard");
@@ -2565,7 +2565,7 @@ fn test_p25_cross_area_validate_and_copy() {
             .expect("cross-area lazy copy_from");
         assert_eq!(tx, rx_lazy);
 
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     }
     wait_frames_reclaimed(free_before);
     kprintln!("[selftest] [P2.5-B2] Cross-Area Validate & Lazy Copy PASSED.");
@@ -2584,7 +2584,7 @@ fn test_p25_asid_active_collision_avoidance() {
             uas.asid().0,
             "[P2.5-B3] switch_address_space must record PerCpu active_asid"
         );
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
         assert_eq!(PerCpu::current().active_asid.load(Ordering::Acquire), 0);
     }
 
@@ -2635,7 +2635,7 @@ fn test_p25_asid_active_collision_avoidance() {
 }
 
 fn test_p3_fdt_bounds_and_reserved_memory() {
-    use neon_abi::boot::{BootInfo, MemType, MEMMAP_MAX_RECORDS};
+    use quark_abi::boot::{BootInfo, MemType, MEMMAP_MAX_RECORDS};
     use crate::generic::fdt::{
         parse_fdt_into, parse_fdt_with_reserves, FdtHwDevices, FdtReservedRegions,
     };
@@ -2792,7 +2792,7 @@ fn test_p3_fdt_bounds_and_reserved_memory() {
             let mut tb = BootInfo::new();
             let _ = parse_fdt_into(va_edge, &mut tb);
         }
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
         let _ = CurrentMmu::unmap_user_page(space.root_pt, VirtAddr::new(0x2000_0000));
         CurrentMmu::flush_tlb();
         FRAME_ALLOCATOR.lock().release_frame(pa);
@@ -2873,7 +2873,7 @@ fn p3_pin_quota_worker() {
     assert_eq!(sys_dma_unpin(cap2.0 as usize), Ok(0));
     assert_eq!(task.dma_allocated_bytes.load(Ordering::Acquire), 0);
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     P3_PINQ_DONE.store(true, Ordering::Release);
 }
 
@@ -2978,7 +2978,7 @@ fn p3_m4_waiter_worker() {
     CurrentMmu::switch_address_space(task.root_pt, task.hardware_asid());
     P3_M4_SLEEPING.store(true, Ordering::Release);
     let _ = crate::generic::synch::sys_futex_wait(0x2000_0000, 0, 0);
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     P3_M4_WOKEN.store(true, Ordering::Release);
 }
 
@@ -3047,7 +3047,7 @@ fn p3_bbm_peer_worker() {
             copy_from_user(&space, &mut buf, va).expect("[P3-H1] BBM peer read must not fault");
             assert_eq!(buf[0], 0x5A);
             assert_eq!(buf[63], 0xC3);
-            CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+            CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
             drop(space);
             last_seen = s;
             P3_BBM_ACK.store(s, Ordering::Release);
@@ -3072,7 +3072,7 @@ fn test_p3_arm64_bbm_change_flags() {
         space.map_area(va, 2 * PAGE_SIZE, rw).expect("map p3 bbm RW");
         CurrentMmu::switch_address_space(space.root_pt, space.asid());
         copy_to_user(&space, va, &pat).expect("init p3 bbm data");
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     }
 
     *P3_BBM_LOCK.lock() = Some(Arc::clone(&t));
@@ -3100,7 +3100,7 @@ fn test_p3_arm64_bbm_change_flags() {
                 assert_eq!(w_res.is_ok(), allow_w, "iter {} write mismatch", iter);
                 copy_from_user(&space, &mut rx_buf, va).expect("read after BBM");
                 assert_eq!(rx_buf, pat);
-                CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+                CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
             }
             stage += 1;
             P3_BBM_STAGE.store(stage, Ordering::Release);
@@ -3168,7 +3168,7 @@ pub fn run_all() {
 #[allow(unused_imports)]
 use core::sync::atomic::{AtomicU32, AtomicU64};
 #[allow(unused_imports)]
-use neon_abi::TaskId;
+use quark_abi::TaskId;
 
 #[cfg(target_arch = "aarch64")]
 fn read_user_leaf_pte(root_pt: PhysAddr, va: VirtAddr) -> Option<u64> {
@@ -3425,7 +3425,7 @@ fn test_riscv_asid_mask_tlb_flush() {
             core::arch::asm!("csrc sstatus, {0}", in(reg) sum_bit, options(nostack));
         }
         assert_eq!(v2, 0x2222_3333_4444_5555, "stale RV64 TLB read detected for hw_max={}", test_hw_max);
-        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+        CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
         if saved_irq {
             CurrentCpu::enable_irq();
         }
@@ -3781,9 +3781,9 @@ fn write_u64_le(buf: &mut [u8], off: usize, v: u64) {
 fn test_elf_wx_segment_rejected() {
     let free_before = FRAME_ALLOCATOR.lock().free_count();
     #[cfg(target_arch = "riscv64")]
-    let machine: u16 = neon_abi::arch::riscv64::ELF_MACHINE;
+    let machine: u16 = quark_abi::arch::riscv64::ELF_MACHINE;
     #[cfg(not(target_arch = "riscv64"))]
-    let machine: u16 = neon_abi::arch::arm64::ELF_MACHINE;
+    let machine: u16 = quark_abi::arch::arm64::ELF_MACHINE;
 
     // 1. Single PF_W | PF_X (7) PT_LOAD segment -> Errno::EInval.
     let mut elf1 = alloc::vec![0u8; 256];
@@ -3913,13 +3913,13 @@ fn test_realtime_requires_valid_rights() {
 }
 
 #[inline]
-fn selftest_read_ipc_data(user_va: usize) -> neon_abi::ipc::IpcData {
-    let mut d = neon_abi::ipc::IpcData::new();
+fn selftest_read_ipc_data(user_va: usize) -> quark_abi::ipc::IpcData {
+    let mut d = quark_abi::ipc::IpcData::new();
     // SAFETY: `IpcData` is plain `#[repr(C)]` POD.
     let bytes = unsafe {
         core::slice::from_raw_parts_mut(
-            (&mut d as *mut neon_abi::ipc::IpcData) as *mut u8,
-            core::mem::size_of::<neon_abi::ipc::IpcData>(),
+            (&mut d as *mut quark_abi::ipc::IpcData) as *mut u8,
+            core::mem::size_of::<quark_abi::ipc::IpcData>(),
         )
     };
     crate::generic::syscall::copy::copy_from_curr_user(bytes, user_va).expect("read IpcData");
@@ -4042,7 +4042,7 @@ fn t12_client_worker() {
     let ph = T12_CTX.lock().expect("T12 ctx").0;
     let call_id = crate::generic::ipc::sys::sys_ipc_call(
         ph.0 as usize,
-        neon_abi::ipc::IPC_FIRST_USER_METHOD + 1,
+        quark_abi::ipc::IPC_FIRST_USER_METHOD + 1,
         11,
         22,
         33,
@@ -4156,11 +4156,11 @@ fn t13_client_worker() {
     CurrentMmu::switch_address_space(cli.root_pt, cli.hardware_asid());
     let (ph_cp, secret_cap, _) = T13_HANDLES.lock().expect("T13 handles");
     let flags_ph =
-        ((neon_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph_cp.0 as usize);
+        ((quark_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph_cp.0 as usize);
     let cap_arg = ((CapRights::MAP.bits() as usize) << 32) | (secret_cap.0 as usize);
     let call_id = crate::generic::ipc::sys::sys_ipc_call(
         flags_ph,
-        neon_abi::ipc::IPC_FIRST_USER_METHOD + 10,
+        quark_abi::ipc::IPC_FIRST_USER_METHOD + 10,
         0x11,
         0x22,
         0x33,
@@ -4172,7 +4172,7 @@ fn t13_client_worker() {
     assert_eq!(d.retval(), Errno::EOk);
     assert_eq!(d.arg1(), 777);
     assert!(cli.cap_table.lock().get(secret_cap, CapRights::MAP | CapRights::DELEGATE).is_ok());
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T13_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4189,7 +4189,7 @@ fn t13_proxy_worker() {
     // Proxy's temporary received capability handle must be revoked once forwarded.
     assert!(proxy.cap_table.lock().get(d.cap_handle, CapRights::empty()).is_err());
     assert!(proxy.answerbox.lock().pending_call_caller_task(d.request_label).is_none());
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T13_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4198,18 +4198,18 @@ fn t13_backend_worker() {
     CurrentMmu::switch_address_space(back.root_pt, back.hardware_asid());
     crate::generic::ipc::sys::sys_ipc_wait(0x2000_0000, 1, 0, 0).expect("T13 backend wait");
     let d = selftest_read_ipc_data(0x2000_0000);
-    assert_ne!(d.flags & neon_abi::ipc::IPC_CALL_FORWARDED, 0);
-    assert_eq!(d.imethod(), neon_abi::ipc::IPC_FIRST_USER_METHOD + 10);
+    assert_ne!(d.flags & quark_abi::ipc::IPC_CALL_FORWARDED, 0);
+    assert_eq!(d.imethod(), quark_abi::ipc::IPC_FIRST_USER_METHOD + 10);
     assert_eq!(d.arg1(), 0x11);
     assert_ne!(d.cap_handle, CAP_NIL);
     let obj_ok = back
         .cap_table
         .lock()
-        .get_typed(d.cap_handle, neon_abi::CapType::Mmio, CapRights::MAP);
+        .get_typed(d.cap_handle, quark_abi::CapType::Mmio, CapRights::MAP);
     let delegate_denied = back
         .cap_table
         .lock()
-        .get_typed(d.cap_handle, neon_abi::CapType::Mmio, CapRights::DELEGATE);
+        .get_typed(d.cap_handle, quark_abi::CapType::Mmio, CapRights::DELEGATE);
     let mmio_match = matches!(
         obj_ok,
         Ok(CapObject::Mmio(m)) if m.paddr == PhysAddr::new(0x0910_0000) && m.size == PAGE_SIZE
@@ -4228,7 +4228,7 @@ fn t13_backend_worker() {
         0,
     )
     .expect("T13 answer");
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T13_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4326,11 +4326,11 @@ fn t14_client_worker() {
     CurrentMmu::switch_address_space(cli.root_pt, cli.hardware_asid());
     let (ph_cp, secret_cap, _) = T14_HANDLES.lock().expect("T14 handles");
     let flags_ph =
-        ((neon_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph_cp.0 as usize);
+        ((quark_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph_cp.0 as usize);
     let cap_arg = ((CapRights::MAP.bits() as usize) << 32) | (secret_cap.0 as usize);
     let call_id = crate::generic::ipc::sys::sys_ipc_call(
         flags_ph,
-        neon_abi::ipc::IPC_FIRST_USER_METHOD + 11,
+        quark_abi::ipc::IPC_FIRST_USER_METHOD + 11,
         99,
         0,
         0,
@@ -4340,7 +4340,7 @@ fn t14_client_worker() {
     crate::generic::ipc::sys::sys_ipc_wait(0x2000_0000, 2, call_id, 0).expect("T14 wait ans");
     let d = selftest_read_ipc_data(0x2000_0000);
     assert_eq!(d.retval(), Errno::EBusy);
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T14_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4371,7 +4371,7 @@ fn t14_proxy_worker() {
         0,
     );
     assert_eq!(ans_res, Err(Errno::EBusy), "T14 fallback answer status");
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T14_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4393,9 +4393,9 @@ fn test_ipc_forward_full_target_rollback() {
         let mut ab = back.answerbox.lock();
         for i in 0..MAX_CALLED_CALLS {
             ab.enqueue_call(crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + i),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + i),
                 None,
-                neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+                quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
             ))
             .expect("T14 fill backend");
         }
@@ -4473,17 +4473,17 @@ fn test_answerbox_bounded_queues_and_bytes() {
         let mut ab = abox.lock();
         for i in 0..MAX_CALLED_CALLS {
             ab.enqueue_call(crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + i),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + i),
                 None,
-                neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+                quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
             ))
             .expect("enqueue up to MAX_CALLED_CALLS");
         }
         assert_eq!(
             ab.enqueue_call(crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 999),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 999),
                 None,
-                neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+                quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
             )),
             Err(Errno::EAgain)
         );
@@ -4496,23 +4496,23 @@ fn test_answerbox_bounded_queues_and_bytes() {
     // 2. Bounded `inflight_data_bytes` (1 MiB) - run twice to confirm heap coalescing reuses all 1 MiB without growing again.
     let mut grown_after_first = 0isize;
     for round in 0..2usize {
-        let chunk = neon_abi::ipc::DATA_XFER_LIMIT; // 64 KiB
+        let chunk = quark_abi::ipc::DATA_XFER_LIMIT; // 64 KiB
         let max_chunks = MAX_INFLIGHT_DATA_BYTES / chunk;
         assert_eq!(max_chunks, 16);
         let mut ab = abox.lock();
         for _ in 0..max_chunks {
             let mut item = crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_M_DATA_WRITE),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_M_DATA_WRITE),
                 None,
-                neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+                quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
             );
             item.data = Some(alloc::vec![0xA5u8; chunk]);
             ab.enqueue_call(item).expect("enqueue 64KB chunk within 1MB bound");
         }
         let mut over = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_M_DATA_WRITE),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_M_DATA_WRITE),
             None,
-            neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+            quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
         );
         over.data = Some(alloc::vec![0x5Au8; 1]);
         assert_eq!(ab.enqueue_call(over), Err(Errno::EAgain));
@@ -4536,7 +4536,7 @@ fn test_answerbox_bounded_queues_and_bytes() {
     {
         for i in 0..MAX_PENDING_ANSWERS {
             let item = crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + i),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + i),
                 Some(Arc::clone(&cbox)),
                 0,
             );
@@ -4544,7 +4544,7 @@ fn test_answerbox_bounded_queues_and_bytes() {
             assert!(Answerbox::wait_for_call(&abox).is_ok());
         }
         let extra = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 777),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 777),
             Some(Arc::clone(&cbox)),
             0,
         );
@@ -4568,12 +4568,12 @@ fn t16_worker_a() {
     CurrentMmu::switch_address_space(task_a.root_pt, task_a.hardware_asid());
     let ph_ab = T16_HANDLES.lock().expect("T16 handles").0;
     let discard_ph =
-        ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (ph_ab.0 as usize);
+        ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (ph_ab.0 as usize);
 
     // 1. Sharing a DEVICE/MMIO area must fail EPerm.
     let mmio_share = crate::generic::ipc::sys::sys_ipc_call(
         discard_ph,
-        neon_abi::ipc::IPC_M_SHARE_OUT,
+        quark_abi::ipc::IPC_M_SHARE_OUT,
         0x2200_0000,
         0,
         PAGE_SIZE,
@@ -4584,7 +4584,7 @@ fn t16_worker_a() {
     // 2. Share subrange [offset = 4096, size = 4096] within 16 KB VMO at 0x2000_0000.
     let ram_share = crate::generic::ipc::sys::sys_ipc_call(
         discard_ph,
-        neon_abi::ipc::IPC_M_SHARE_OUT,
+        quark_abi::ipc::IPC_M_SHARE_OUT,
         0x2000_0000 + PAGE_SIZE,
         0,
         PAGE_SIZE,
@@ -4592,7 +4592,7 @@ fn t16_worker_a() {
     );
     assert!(ram_share.is_ok(), "subrange VMO share_out failed: {:?}", ram_share);
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T16_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4602,16 +4602,16 @@ fn t16_worker_b() {
     let ph_ba = T16_HANDLES.lock().expect("T16 handles").1;
     crate::generic::ipc::sys::sys_ipc_wait(0x2400_0000, 1, 0, 0).expect("T16 b wait");
     let d = selftest_read_ipc_data(0x2400_0000);
-    assert_eq!(d.imethod(), neon_abi::ipc::IPC_M_SHARE_OUT);
+    assert_eq!(d.imethod(), quark_abi::ipc::IPC_M_SHARE_OUT);
     let tok = d.arg2();
     let offer_size = d.arg3();
     assert_eq!(offer_size, PAGE_SIZE);
 
     let discard_ba =
-        ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (ph_ba.0 as usize);
+        ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (ph_ba.0 as usize);
     let mapped = crate::generic::ipc::sys::sys_ipc_call(
         discard_ba,
-        neon_abi::ipc::IPC_M_SHARE_IN,
+        quark_abi::ipc::IPC_M_SHARE_IN,
         0x3000_0000,
         tok,
         0,
@@ -4633,7 +4633,7 @@ fn t16_worker_b() {
         assert!(as_b.find_area(VirtAddr::new(0x3000_0000 + PAGE_SIZE)).is_none());
     }
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     T16_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -4734,9 +4734,9 @@ fn test_irq_ring_zero_alloc_no_drop() {
         let mut ab = abox.lock();
         for i in 0..MAX_CALLED_CALLS {
             ab.enqueue_call(crate::generic::ipc::IpcCallItem::new(
-                neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + i),
+                quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + i),
                 None,
-                neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+                quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
             ))
             .expect("T17 fill called_calls");
         }
@@ -4776,15 +4776,15 @@ fn test_irq_ring_zero_alloc_no_drop() {
     // Verify all 64 IRQ events dequeue strictly ahead of all 256 regular IPC calls.
     for seq in 0..IRQ_RING_CAPACITY {
         let item = Answerbox::wait_any_blocking(&abox).expect("T17 wait IRQ");
-        assert_ne!(item.flags & neon_abi::ipc::IPC_CALL_NOTIF, 0);
+        assert_ne!(item.flags & quark_abi::ipc::IPC_CALL_NOTIF, 0);
         assert_eq!(item.call.method, 100);
         assert_eq!(item.call.args[0], TEST_IRQ as usize);
         assert_eq!(item.call.args[1], badge + seq);
     }
     for i in 0..MAX_CALLED_CALLS {
         let item = Answerbox::wait_any_blocking(&abox).expect("T17 wait regular call");
-        assert_eq!(item.flags & neon_abi::ipc::IPC_CALL_NOTIF, 0);
-        assert_eq!(item.call.method, neon_abi::ipc::IPC_FIRST_USER_METHOD + i);
+        assert_eq!(item.flags & quark_abi::ipc::IPC_CALL_NOTIF, 0);
+        assert_eq!(item.call.method, quark_abi::ipc::IPC_FIRST_USER_METHOD + i);
     }
 
     Answerbox::close_box(&abox);
@@ -4806,7 +4806,7 @@ fn t18_peer_worker() {
         CurrentMmu::switch_address_space(peer_root, asid);
         schedule_yield();
     }
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
 }
 
 fn test_asid_rollover_smp_no_aliasing() {
@@ -4892,7 +4892,7 @@ fn r2_h2_srv_wait_null() {
     let srv = crate::generic::proc::sys::curr_task().expect("R2-H2 srv");
     CurrentMmu::switch_address_space(srv.root_pt, srv.hardware_asid());
     let r = crate::generic::ipc::sys::sys_ipc_wait(0, 1, 0, 0);
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     R2_H2_WAIT_RES.store(r.err().map(|e| e as usize).unwrap_or(0), Ordering::Release);
 }
 
@@ -4901,7 +4901,7 @@ fn r2_h2_srv_wait_unmapped_toctou() {
     CurrentMmu::switch_address_space(srv.root_pt, srv.hardware_asid());
     R2_H2_STARTED.store(true, Ordering::Release);
     let r = crate::generic::ipc::sys::sys_ipc_wait(0x2000_0000, 1, 0, 0);
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     R2_H2_WAIT_RES.store(r.err().map(|e| e as usize).unwrap_or(0), Ordering::Release);
 }
 
@@ -4920,7 +4920,7 @@ fn test_ipc_wait_bad_out_ptr_no_cap_leak() {
     assert_eq!(srv.cap_table.lock().describe_all().len(), 0);
     {
         let mut item = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 20),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 20),
             Some(Arc::clone(&cli.answerbox)),
             0,
         );
@@ -4953,7 +4953,7 @@ fn test_ipc_wait_bad_out_ptr_no_cap_leak() {
     srv.as_space.lock().unmap_area(buf_va).expect("R2-H2 unmap");
     let call_id = {
         let mut item = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 21),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 21),
             Some(Arc::clone(&cli.answerbox)),
             0,
         );
@@ -5002,7 +5002,7 @@ fn test_answerbox_combined_pending_cap_256() {
     let mut held_ids = Vec::with_capacity(100);
     for i in 0..100usize {
         let item = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + i),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + i),
             Some(Arc::clone(&cbox)),
             0,
         );
@@ -5013,7 +5013,7 @@ fn test_answerbox_combined_pending_cap_256() {
     }
     for i in 0..(MAX_PENDING_ANSWERS - 100) {
         let item = crate::generic::ipc::IpcCallItem::new(
-            neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 200 + i),
+            quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 200 + i),
             Some(Arc::clone(&cbox)),
             0,
         );
@@ -5021,7 +5021,7 @@ fn test_answerbox_combined_pending_cap_256() {
     }
     // Combined total `called_calls (156) + pending_answers (100) == 256`; next call must fail EAgain.
     let overflow = crate::generic::ipc::IpcCallItem::new(
-        neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 999),
+        quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 999),
         Some(Arc::clone(&cbox)),
         0,
     );
@@ -5031,7 +5031,7 @@ fn test_answerbox_combined_pending_cap_256() {
     let retired = abox.lock().take_pending_call(held_ids[0]);
     assert!(retired.is_some());
     let slot_open = crate::generic::ipc::IpcCallItem::new(
-        neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 1000),
+        quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 1000),
         Some(Arc::clone(&cbox)),
         0,
     );
@@ -5066,7 +5066,7 @@ fn test_forward_rollback_on_closed_box_sends_ehangup() {
     let cbox = Arc::new(IrqSpinLock::new(Answerbox::new(TaskId::new(9202))));
 
     let mut item = crate::generic::ipc::IpcCallItem::new(
-        neon_abi::ipc::IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 31),
+        quark_abi::ipc::IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 31),
         Some(Arc::clone(&cbox)),
         0,
     );
@@ -5098,12 +5098,12 @@ fn test_forward_rollback_on_closed_box_sends_ehangup() {
     assert!(returned.data.is_none());
     assert!(returned.attached_cap.is_none());
     if let Some(cb) = returned.caller_box.take() {
-        returned.answer = neon_abi::ipc::IpcAnswer {
+        returned.answer = quark_abi::ipc::IpcAnswer {
             retval: Errno::EHangup,
             _pad0: 0,
             args: [0; 5],
         };
-        returned.flags |= neon_abi::ipc::IPC_CALL_ANSWERED;
+        returned.flags |= quark_abi::ipc::IPC_CALL_ANSWERED;
         cb.lock().enqueue_answer(returned);
     }
 
@@ -5147,7 +5147,7 @@ fn test_reap_pending_counter_drains_zombies() {
     drop(threads);
     // Exercise syscall_dispatch exit hook (reaps up to 4 when REAP_PENDING > 0) then drain remainder.
     let _ = crate::generic::syscall::syscall_dispatch(
-        neon_abi::SyscallId::ThreadGetId as usize,
+        quark_abi::SyscallId::ThreadGetId as usize,
         0,
         0,
         0,
@@ -5172,12 +5172,12 @@ fn r2_m3_client_worker() {
     let cli = crate::generic::proc::sys::curr_task().expect("R2-M3 cli");
     CurrentMmu::switch_address_space(cli.root_pt, cli.hardware_asid());
     let (ph, secret_cap) = R2_M3_HANDLES.lock().expect("R2-M3 handles");
-    let flags_ph = ((neon_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph.0 as usize);
+    let flags_ph = ((quark_abi::ipc::IPC_CALL_ATTACH_CAP as usize) << 32) | (ph.0 as usize);
     // Explicit rights bit 48 set with bits 47:32 == 0 => CapRights::empty()!
     let a4 = (1usize << 48) | (secret_cap.0 as usize);
     let call_id = crate::generic::ipc::sys::sys_ipc_call(
         flags_ph,
-        neon_abi::ipc::IPC_FIRST_USER_METHOD + 40,
+        quark_abi::ipc::IPC_FIRST_USER_METHOD + 40,
         0,
         0,
         0,
@@ -5187,7 +5187,7 @@ fn r2_m3_client_worker() {
     crate::generic::ipc::sys::sys_ipc_wait(0x2000_0000, 2, call_id, 0).expect("R2-M3 cli wait");
     let d = selftest_read_ipc_data(0x2000_0000);
     assert_eq!(d.retval(), Errno::EOk);
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     R2_M3_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -5202,13 +5202,13 @@ fn r2_m3_server_worker() {
         let descs = caps.describe_all();
         let entry = descs.iter().find(|c| c.handle == d.cap_handle).expect("R2-M3 published desc");
         assert_eq!(entry.rights, CapRights::empty(), "bit-48 explicit empty rights must yield CapRights::empty()");
-        assert!(caps.get_typed(d.cap_handle, neon_abi::CapType::Mmio, CapRights::empty()).is_ok());
+        assert!(caps.get_typed(d.cap_handle, quark_abi::CapType::Mmio, CapRights::empty()).is_ok());
         assert!(matches!(
-            caps.get_typed(d.cap_handle, neon_abi::CapType::Mmio, CapRights::READ),
+            caps.get_typed(d.cap_handle, quark_abi::CapType::Mmio, CapRights::READ),
             Err(Errno::EPerm)
         ));
         assert!(matches!(
-            caps.get_typed(d.cap_handle, neon_abi::CapType::Mmio, CapRights::MAP),
+            caps.get_typed(d.cap_handle, quark_abi::CapType::Mmio, CapRights::MAP),
             Err(Errno::EPerm)
         ));
     }
@@ -5221,7 +5221,7 @@ fn r2_m3_server_worker() {
         0,
     )
     .expect("R2-M3 answer");
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     R2_M3_DONE.fetch_add(1, Ordering::Release);
 }
 
@@ -5624,7 +5624,7 @@ fn test_ipc_wait_abort_pending_call() {
 
     // 1. Blocking caller wakes with `Errno::EParty` when pending call is aborted.
     let mut item = crate::generic::ipc::IpcCallItem::new(
-        IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 40),
+        IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 40),
         Some(Arc::clone(&cli.answerbox)),
         0,
     );
@@ -5668,9 +5668,9 @@ fn test_ipc_wait_abort_pending_call() {
 
     // 2. Discarded-answer pending call is dropped cleanly without delivering a reply.
     let mut d_item = crate::generic::ipc::IpcCallItem::new(
-        IpcCall::new(neon_abi::ipc::IPC_FIRST_USER_METHOD + 41),
+        IpcCall::new(quark_abi::ipc::IPC_FIRST_USER_METHOD + 41),
         Some(Arc::clone(&cli.answerbox)),
-        neon_abi::ipc::IPC_CALL_DISCARD_ANSWER,
+        quark_abi::ipc::IPC_CALL_DISCARD_ANSWER,
     );
     d_item.attached_cap = Some((
         CapObject::Mmio(MmioCap { paddr: PhysAddr::new(0x0931_0000), size: PAGE_SIZE }),
@@ -5820,7 +5820,7 @@ fn pe_profile_worker() {
     use crate::generic::proc::scheduler::SCHEDULER;
     use crate::generic::proc::sys::sys_thread_set_profile;
     use crate::generic::proc::thread::ThreadPriority;
-    use neon_abi::CapType;
+    use quark_abi::CapType;
 
     let task = crate::generic::proc::sys::curr_task().expect("pe profile task");
     let curr = SCHEDULER.lock().current_thread().expect("pe curr thread");
@@ -5916,7 +5916,7 @@ fn test_aslr_stack_layout_aligned_and_varied() {
     let mut guards: Vec<usize> = Vec::with_capacity(16);
     for i in 0..16u64 {
         // Repeatedly pass identical TaskId(7) to confirm sequence + timer entropy prevents fixed stacks.
-        let (guard, base, top) = compute_user_stack_layout(neon_abi::TaskId::new(7));
+        let (guard, base, top) = compute_user_stack_layout(quark_abi::TaskId::new(7));
         assert_eq!(guard & (PAGE_SIZE - 1), 0, "guard page must be 4KB-aligned");
         assert_eq!(base & (PAGE_SIZE - 1), 0, "stack base must be 4KB-aligned");
         assert_eq!(base, guard + PAGE_SIZE);
@@ -5929,7 +5929,7 @@ fn test_aslr_stack_layout_aligned_and_varied() {
         }
 
         // Different task IDs also produce valid aligned bounds.
-        let (g2, b2, t2) = compute_user_stack_layout(neon_abi::TaskId::new(100 + i));
+        let (g2, b2, t2) = compute_user_stack_layout(quark_abi::TaskId::new(100 + i));
         assert_eq!(g2 & (PAGE_SIZE - 1), 0);
         assert_eq!(b2, g2 + PAGE_SIZE);
         assert_eq!(t2, b2 + USER_STACK_SIZE - 16);
@@ -5942,17 +5942,17 @@ fn test_aslr_stack_layout_aligned_and_varied() {
 
     // Load two test ELFs with distinct TaskIds and verify stack mappings + unmapped guards cleanly reclaim.
     #[cfg(target_arch = "aarch64")]
-    let machine = neon_abi::arch::arm64::ELF_MACHINE;
+    let machine = quark_abi::arch::arm64::ELF_MACHINE;
     #[cfg(target_arch = "riscv64")]
-    let machine = neon_abi::arch::riscv64::ELF_MACHINE;
+    let machine = quark_abi::arch::riscv64::ELF_MACHINE;
     let bytes = build_p2_elf_with_entry(machine, 0x20_0000, 5);
     let elf = ElfBinary::parse(&bytes).expect("parse aslr test elf");
 
     {
         let mut as1 = AddressSpace::new_user().expect("aslr as1");
         let mut as2 = AddressSpace::new_user().expect("aslr as2");
-        let (_, sp1) = elf.load_elf(&mut as1, neon_abi::TaskId::new(501)).expect("load as1");
-        let (_, sp2) = elf.load_elf(&mut as2, neon_abi::TaskId::new(502)).expect("load as2");
+        let (_, sp1) = elf.load_elf(&mut as1, quark_abi::TaskId::new(501)).expect("load as1");
+        let (_, sp2) = elf.load_elf(&mut as2, quark_abi::TaskId::new(502)).expect("load as2");
         let base1 = (sp1.as_usize() + 16) - USER_STACK_SIZE;
         let base2 = (sp2.as_usize() + 16) - USER_STACK_SIZE;
         assert_eq!(CurrentMmu::translate_user_page(as1.root_pt, VirtAddr::new(base1 - PAGE_SIZE)), None);
@@ -5985,8 +5985,8 @@ fn test_exception_channel_delivery() {
         .lock()
         .pop_call()
         .expect("supervisor must receive IPC_M_TASK_CRASHED");
-    assert_ne!(item.flags & neon_abi::ipc::IPC_CALL_NOTIF, 0);
-    assert_eq!(item.call.method, neon_abi::ipc::IPC_M_TASK_CRASHED);
+    assert_ne!(item.flags & quark_abi::ipc::IPC_CALL_NOTIF, 0);
+    assert_eq!(item.call.method, quark_abi::ipc::IPC_M_TASK_CRASHED);
     assert_eq!(item.call.args[0], child_id.as_u64() as usize);
     assert_eq!(item.call.args[1], 0x0040_1234);
     assert_eq!(item.call.args[2], 0xDEAD_BEEF);
@@ -6084,7 +6084,7 @@ fn pf_iommu_worker() {
     assert_eq!(mapped_after, mapped0, "DmaPinObject Drop must unmap all IOMMU pages");
     assert_eq!(unmap_after - unmap0, n_entries);
 
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     PF_IOMMU_DONE.store(true, Ordering::Release);
 }
 
@@ -6230,7 +6230,7 @@ fn pg_aslr_mmap_worker() {
         0,
     )
     .expect("sys_as_area_create with 0 hint");
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     PG_ASLR_MMAP_RES.store(va, Ordering::Release);
 }
 

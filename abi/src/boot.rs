@@ -1,10 +1,10 @@
-//! NeonOS Unified Boot Information structures.
+//! QuarkOS Unified Boot Information structures.
 //!
-//! Standard contract between Bootloader (`neon-boot`) and Microkernel (`neon-kernel`).
+//! Standard contract between Bootloader (`quark-boot`) and Microkernel (`quark-kernel`).
 
 use crate::types::PhysAddr;
 
-pub const BOOTINFO_MAGIC: u64 = 0x4E45_4F4E_4F53_3031; // "NEONOS01"
+pub const BOOTINFO_MAGIC: u64 = 0x5155_4152_4B4F_5331; // "QUARKOS1"
 pub const BOOTINFO_TASK_NAME_BUFLEN: usize = 32;
 pub const TASKMAP_MAX_RECORDS: usize = 32;
 pub const MEMMAP_MAX_RECORDS: usize = 128;

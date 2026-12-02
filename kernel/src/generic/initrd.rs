@@ -4,7 +4,7 @@ extern crate alloc;
 
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use neon_abi::{CapRights, PhysAddr};
+use quark_abi::{CapRights, PhysAddr};
 use crate::generic::cap::{CapObject, DmaCap, IrqObject, MmioCap};
 use crate::generic::elf::ElfBinary;
 use crate::generic::ipc::set_ipc_box_0;
@@ -143,7 +143,7 @@ fn run_until_blocked_or_done(th: &Arc<IrqSpinLock<Thread>>, max_yields: usize) {
 }
 
 /// Scans POSIX USTAR archive headers to populate `BootInfo::taskmap` during early boot.
-pub fn populate_taskmap_from_initrd(info: &mut neon_abi::BootInfo) {
+pub fn populate_taskmap_from_initrd(info: &mut quark_abi::BootInfo) {
     let base_pa = info.initrd_start.as_u64();
     let size = info.initrd_size as usize;
     if base_pa == 0 || size < 512 {
@@ -151,7 +151,7 @@ pub fn populate_taskmap_from_initrd(info: &mut neon_abi::BootInfo) {
     }
     let base = crate::hal::phys_to_virt(base_pa);
     let mut offset = 0usize;
-    while offset + 512 <= size && info.taskmap.cnt < neon_abi::boot::TASKMAP_MAX_RECORDS {
+    while offset + 512 <= size && info.taskmap.cnt < quark_abi::boot::TASKMAP_MAX_RECORDS {
         // SAFETY: Validated non-null physical initrd buffer accessed via kernel direct map.
         let hdr = unsafe { core::slice::from_raw_parts((base + offset) as *const u8, 512) };
         if hdr.iter().all(|&b| b == 0) {
@@ -180,7 +180,7 @@ pub fn populate_taskmap_from_initrd(info: &mut neon_abi::BootInfo) {
         if name != b"kernel.elf" && payload.len() >= 4 && &payload[..4] == b"\x7fELF" {
             let idx = info.taskmap.cnt;
             let rec = &mut info.taskmap.tasks[idx];
-            rec.addr = neon_abi::PhysAddr::new(base_pa + data_off as u64);
+            rec.addr = quark_abi::PhysAddr::new(base_pa + data_off as u64);
             rec.size = fsize as u64;
             let cpy = nlen.min(rec.name.len() - 1);
             rec.name[..cpy].copy_from_slice(&name[..cpy]);

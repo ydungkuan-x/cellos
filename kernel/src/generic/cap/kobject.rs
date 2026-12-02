@@ -5,7 +5,7 @@ extern crate alloc;
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use neon_abi::{CapType, PhysAddr, TaskId};
+use quark_abi::{CapType, PhysAddr, TaskId};
 use crate::generic::ipc::Phone;
 use crate::generic::mm::FRAME_ALLOCATOR;
 use crate::generic::proc::task::Task;

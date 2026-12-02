@@ -1,4 +1,4 @@
-//! NeonOS User-space GUI Framework (`neon-gui`).
+//! QuarkOS User-space GUI Framework (`quark-gui`).
 //!
 //! Provides color management, bitmap fonts, 2D surface rasterization,
 //! 3D beveled windows, and classic widgets (Taskbar, Terminal, Calculator).

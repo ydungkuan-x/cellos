@@ -1,14 +1,14 @@
-//! NeonOS IPC Answerbox with true blocking WaitQueue support.
+//! QuarkOS IPC Answerbox with true blocking WaitQueue support.
 
 extern crate alloc;
 
 use alloc::collections::VecDeque;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use neon_abi::ipc::{
+use quark_abi::ipc::{
     IpcAnswer, IpcCall, IPC_CALL_ANSWERED, IPC_CALL_DISCARD_ANSWER, IPC_CALL_NOTIF,
 };
-use neon_abi::{CapHandle, Errno, TaskId};
+use quark_abi::{CapHandle, Errno, TaskId};
 use crate::generic::proc::thread::{ThreadPriority, ThreadState};
 use crate::generic::proc::{schedule_yield, SCHEDULER};
 use crate::generic::synch::{IrqSpinLock, WaitQueue};

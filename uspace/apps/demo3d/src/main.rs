@@ -1,4 +1,4 @@
-//! NeonOS Multi-Object 2-Pass Shadow-Mapped 3D Benchmark (`demo3d`).
+//! QuarkOS Multi-Object 2-Pass Shadow-Mapped 3D Benchmark (`demo3d`).
 //!
 //! Stress-tests FPU/NEON (ARM64) & RV64GC F+D, SMP multi-core scaling, Futex synchronization,
 //! and Zero-Copy Per-Window Swapchain SHM bandwidth:
@@ -13,18 +13,18 @@
 
 use core::ptr::{addr_of, addr_of_mut};
 use core::sync::atomic::{fence, AtomicU32, AtomicUsize, Ordering};
-use neon_abi::types::VirtAddr;
-use neon_abi::{AreaFlags, PAGE_SIZE_4K};
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_abi::types::VirtAddr;
+use quark_abi::{AreaFlags, PAGE_SIZE_4K};
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     DISPLAY_CREATE_WINDOW, DISPLAY_GET_SHM, DISPLAY_UPDATE_WINDOW, SERVICE_DISPLAY,
     SWAPCHAIN_HEADER_BYTES, SwapchainShmHeader,
 };
-use neon_rt::syscall::{
+use quark_rt::syscall::{
     sys_as_area_create, sys_clock_monotonic_ns, sys_futex_wait, sys_futex_wake,
     sys_sysinfo_get_value, sys_thread_create, sys_thread_exit,
 };
-use neon_rt::uprintln;
+use quark_rt::uprintln;
 
 const WIN_X: usize = 40;
 const WIN_Y: usize = 120;
@@ -1238,7 +1238,7 @@ fn main() -> usize {
     }
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);
 
 #[allow(dead_code)]
 fn _keep_exit() {

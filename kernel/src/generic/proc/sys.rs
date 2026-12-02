@@ -4,8 +4,8 @@ extern crate alloc;
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use neon_abi::mm::AreaFlags;
-use neon_abi::{CapDesc, CapHandle, CapRights, CapTransfer, CapType, Errno, TaskId, TaskSpawnReq, VirtAddr, CAP_NIL};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{CapDesc, CapHandle, CapRights, CapTransfer, CapType, Errno, TaskId, TaskSpawnReq, VirtAddr, CAP_NIL};
 use crate::generic::cap::{CapObject, CapTable, DmaCap};
 use crate::generic::elf::{ElfBinary, USER_STACK_SIZE};
 use crate::generic::mm::{AddressSpace, PAGE_SIZE};
@@ -168,7 +168,7 @@ pub fn sys_task_get_id() -> usize {
 
 /// Switches to kernel page table before reclaiming the current task, then yields forever.
 pub fn terminate_current_task_and_yield() -> ! {
-    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+    CurrentMmu::switch_address_space(CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
     if let Some(c) = SCHEDULER.lock().current_thread() {
         c.lock().state = ThreadState::Terminated;
     }
@@ -233,7 +233,7 @@ pub fn sys_cap_list(out_ptr: usize, max_count: usize) -> Result<usize, Errno> {
     if out_ptr != 0 && max_count > 0 {
         let count = total.min(max_count);
         let byte_len = count.checked_mul(core::mem::size_of::<CapDesc>()).ok_or(Errno::EInval)?;
-        validate_user_buffer_flags(out_ptr, byte_len, neon_abi::mm::AreaFlags::WRITE)?;
+        validate_user_buffer_flags(out_ptr, byte_len, quark_abi::mm::AreaFlags::WRITE)?;
         // SAFETY: `[CapDesc]` is `#[repr(C)]` POD slice of `byte_len` initialized bytes.
         let bytes = unsafe {
             core::slice::from_raw_parts(descs.as_ptr() as *const u8, byte_len)

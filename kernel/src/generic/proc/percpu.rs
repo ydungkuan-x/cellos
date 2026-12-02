@@ -280,7 +280,7 @@ pub fn kick_idle_cpu_if_needed() {
 }
 
 #[inline]
-pub fn set_active_asid(asid: neon_abi::Asid) {
+pub fn set_active_asid(asid: quark_abi::Asid) {
     PerCpu::current().active_asid.store(asid.0, Ordering::Release);
 }
 

@@ -4,7 +4,7 @@ extern crate alloc;
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use neon_abi::{PhysAddr, TaskId};
+use quark_abi::{PhysAddr, TaskId};
 use crate::generic::mm::FRAME_ALLOCATOR;
 
 /// Shared backing physical frame storage for an address space area (eager or `LATE_RESERVE`).

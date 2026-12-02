@@ -1,11 +1,11 @@
-//! NeonOS IPC Phone asymmetric connection primitive.
+//! QuarkOS IPC Phone asymmetric connection primitive.
 
 extern crate alloc;
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use neon_abi::{Errno, TaskId};
-use neon_abi::ipc::{IpcCall, IPC_M_PHONE_HUNGUP};
+use quark_abi::{Errno, TaskId};
+use quark_abi::ipc::{IpcCall, IPC_M_PHONE_HUNGUP};
 use crate::generic::proc::SCHEDULER;
 use crate::generic::synch::IrqSpinLock;
 use super::answerbox::Answerbox;
@@ -50,7 +50,7 @@ impl Phone {
         caller_box: Option<Arc<IrqSpinLock<Answerbox>>>,
         flags: u32,
         data: Option<Vec<u8>>,
-        attached_cap: Option<(crate::generic::cap::CapObject, neon_abi::CapRights)>,
+        attached_cap: Option<(crate::generic::cap::CapObject, quark_abi::CapRights)>,
     ) -> Result<usize, Errno> {
         if self.state != PhoneState::Connected { return Err(Errno::EHangup); }
         let target = self.callee_box.as_ref().map(Arc::clone).ok_or(Errno::EHangup)?;

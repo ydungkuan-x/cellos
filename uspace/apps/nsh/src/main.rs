@@ -1,33 +1,33 @@
-//! NeonOS Interactive Shell (`nsh`).
+//! QuarkOS Interactive Shell (`nsh`).
 //!
-//! User shell communicating with NeonOS microkernel system servers via IPC.
+//! User shell communicating with QuarkOS microkernel system servers via IPC.
 //! Supports commands: `help`, `uname`, `tasks`, `mem`, `ls`, `cat`, `echo`, `exit`.
 
 #![no_std]
 #![no_main]
 
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
-use neon_abi::cap::{CAP_NIL, PHONE_NS};
-use neon_abi::ddi::{IrqRegisterReq, PhysMapReq};
-use neon_abi::ipc::IPC_M_CONNECT_ME_TO;
-use neon_abi::types::{TaskId, VirtAddr};
-use neon_abi::{AreaFlags, Errno};
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_abi::cap::{CAP_NIL, PHONE_NS};
+use quark_abi::ddi::{IrqRegisterReq, PhysMapReq};
+use quark_abi::ipc::IPC_M_CONNECT_ME_TO;
+use quark_abi::types::{TaskId, VirtAddr};
+use quark_abi::{AreaFlags, Errno};
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     BLK_GET_INFO, BLK_GET_SHM, BLK_READ_SECTOR, FB_GET_3D_CAPS, FB_SUBMIT_3D, SERVICE_BLK,
     SERVICE_DEVMAN, SERVICE_FB, SERVICE_NS, SERVICE_VFS, VFS_CLOSE, VFS_LIST, VFS_OPEN, VFS_READ,
     VFS_RING_BENCH,
 };
-use neon_ipc::ring::SpscShmRing;
-use neon_rt::allocator::heap_mapped_bytes;
-use neon_rt::sync::FutexLock;
-use neon_rt::syscall::{
+use quark_ipc::ring::SpscShmRing;
+use quark_rt::allocator::heap_mapped_bytes;
+use quark_rt::sync::FutexLock;
+use quark_rt::syscall::{
     sys_as_area_create, sys_as_area_destroy, sys_clock_monotonic_ns, sys_futex_wait,
     sys_futex_wake, sys_ipc_share_in, sys_irq_subscribe_req, sys_mmio_map_req,
     sys_sysinfo_get_value, sys_task_get_id, sys_task_kill, sys_thread_create, sys_thread_exit,
     sys_thread_set_priority, sys_thread_yield, sys_try_reboot,
 };
-use neon_rt::{uprint, uprintln};
+use quark_rt::{uprint, uprintln};
 
 static FPU_A_DONE: AtomicBool = AtomicBool::new(false);
 static FPU_B_DONE: AtomicBool = AtomicBool::new(false);
@@ -473,7 +473,7 @@ fn cmd_gpu3dprobe() {
         uprintln!("[nsh] gpu3dprobe: skipped (SERVICE_FB not registered in minimal profile)");
         return;
     }
-    let fb = Phone::new(neon_abi::types::CapHandle(ans.args[0] as u32));
+    let fb = Phone::new(quark_abi::types::CapHandle(ans.args[0] as u32));
     let caps = fb.call_sync(FB_GET_3D_CAPS, 0, 0, 0, 0);
     let sub = fb.call_sync(FB_SUBMIT_3D, 0, 0, 0, 0);
     let _ = fb.hangup();
@@ -504,7 +504,7 @@ fn cmd_blkprobe() {
         uprintln!("[nsh] blkprobe: skipped (no VirtIO-Blk attached)");
         return;
     }
-    let blk = Phone::new(neon_abi::types::CapHandle(ans.args[0] as u32));
+    let blk = Phone::new(quark_abi::types::CapHandle(ans.args[0] as u32));
     let info = blk.call_sync(BLK_GET_INFO, 0, 0, 0, 0);
     let shm_ans = blk.call_sync(BLK_GET_SHM, 0, 0, 0, 0);
     let (Ok(info), Ok(shm_ans)) = (info, shm_ans) else {
@@ -629,14 +629,14 @@ fn cmd_uname() {
     #[cfg(not(any(target_arch = "aarch64", target_arch = "riscv64")))]
     let arch = "unknown";
 
-    uprintln!("NeonOS 0.1.0 (microkernel multiserver) on {}", arch);
+    uprintln!("QuarkOS 0.1.0 (microkernel multiserver) on {}", arch);
 }
 
 fn cmd_tasks() {
     let task_id = sys_task_get_id();
     uprintln!("Current Task ID: {}", task_id.0);
 
-    uprintln!("Querying NeonOS System Servers:");
+    uprintln!("Querying QuarkOS System Servers:");
     uprintln!("  - Naming Service (Service {}): Connected (Phone: 1)", SERVICE_NS);
 
     match Phone::connect_to_service(SERVICE_DEVMAN) {
@@ -803,7 +803,7 @@ fn cmd_tmpfstest() {
 
 fn main() -> usize {
     uprintln!("=======================================================");
-    uprintln!(" Neon User Shell (nsh) v0.1.0");
+    uprintln!(" Quark User Shell (nsh) v0.1.0");
     uprintln!(" Running automated multiserver integration test suite...");
     uprintln!("=======================================================");
 
@@ -831,8 +831,8 @@ fn main() -> usize {
     uprintln!("\n$ cat /README.txt");
     cmd_cat(1, "/README.txt");
 
-    uprintln!("\n$ echo NeonOS Multiserver user-space operational!");
-    uprintln!("NeonOS Multiserver user-space operational!");
+    uprintln!("\n$ echo QuarkOS Multiserver user-space operational!");
+    uprintln!("QuarkOS Multiserver user-space operational!");
     cmd_ipc_write_console();
 
     uprintln!("\n$ fputest");
@@ -869,4 +869,4 @@ fn main() -> usize {
     0
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

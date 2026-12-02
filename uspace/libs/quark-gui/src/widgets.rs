@@ -43,7 +43,7 @@ impl Taskbar {
             COLOR_LIGHT_GRAY,
         );
 
-        // 2. Start / NeonOS button
+        // 2. Start / QuarkOS button
         let btn_x = 4;
         let btn_y = bar_y + 3;
         let btn_w = 84;
@@ -53,7 +53,7 @@ impl Taskbar {
         target.draw_text(
             btn_x + 8,
             btn_y + 4,
-            "NeonOS",
+            "QuarkOS",
             COLOR_BLACK,
             Some(COLOR_LIGHT_GRAY),
         );
@@ -112,7 +112,7 @@ impl TerminalWidget {
     pub fn new() -> Self {
         Self {
             lines: Vec::new(),
-            prompt: String::from("root@neonos:/# "),
+            prompt: String::from("root@quarkos:/# "),
         }
     }
 

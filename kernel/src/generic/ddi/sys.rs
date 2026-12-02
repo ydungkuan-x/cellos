@@ -3,9 +3,9 @@
 extern crate alloc;
 
 use alloc::sync::Arc;
-use neon_abi::ddi::{DmaAllocReq, DmaAllocResp, DmaPinReq, DmaSgEntry, IrqRegisterReq, PhysMapReq};
-use neon_abi::mm::AreaFlags;
-use neon_abi::{CapHandle, CapRights, CapType, Errno, PhysAddr, VirtAddr, CAP_NIL};
+use quark_abi::ddi::{DmaAllocReq, DmaAllocResp, DmaPinReq, DmaSgEntry, IrqRegisterReq, PhysMapReq};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{CapHandle, CapRights, CapType, Errno, PhysAddr, VirtAddr, CAP_NIL};
 use crate::generic::cap::{CapObject, DmaPinObject};
 use crate::generic::ddi::{ack_irq, register_irq, unregister_irq, IrqRegistration};
 use crate::generic::mm::{FRAME_ALLOCATOR, PAGE_SIZE};

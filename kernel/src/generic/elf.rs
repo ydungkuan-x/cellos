@@ -1,10 +1,10 @@
-//! ELF64 Binary Loader for NeonOS User Tasks.
+//! ELF64 Binary Loader for QuarkOS User Tasks.
 
 extern crate alloc;
 
 use core::sync::atomic::{AtomicU64, Ordering};
-use neon_abi::mm::AreaFlags;
-use neon_abi::{Errno, TaskId, VirtAddr};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{Errno, TaskId, VirtAddr};
 use crate::generic::mm::{AddressSpace, PAGE_SIZE};
 use crate::hal::{CpuHal, CurrentCpu, CurrentMmu, MmuHal};
 
@@ -68,9 +68,9 @@ impl<'a> ElfBinary<'a> {
         }
         let e_machine = read_u16_le(data, 18)?;
         #[cfg(target_arch = "aarch64")]
-        let expected_machine = neon_abi::arch::arm64::ELF_MACHINE;
+        let expected_machine = quark_abi::arch::arm64::ELF_MACHINE;
         #[cfg(target_arch = "riscv64")]
-        let expected_machine = neon_abi::arch::riscv64::ELF_MACHINE;
+        let expected_machine = quark_abi::arch::riscv64::ELF_MACHINE;
         #[cfg(not(any(target_arch = "aarch64", target_arch = "riscv64")))]
         let expected_machine = 0u16;
         if e_machine != expected_machine {

@@ -2,7 +2,7 @@
 
 #[cfg(target_arch = "aarch64")]
 use core::arch::asm;
-use neon_abi::{Asid, PhysAddr, VirtAddr};
+use quark_abi::{Asid, PhysAddr, VirtAddr};
 use crate::arch::arm64::Arm64Mmu;
 use crate::hal::MmuHal;
 

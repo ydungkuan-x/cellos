@@ -1,4 +1,4 @@
-//! NeonOS GUI Color Palette Definitions.
+//! QuarkOS GUI Color Palette Definitions.
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Color(pub u32);
@@ -17,10 +17,10 @@ impl Color {
     }
 }
 
-// Authentic NeonOS color palette
-pub const COLOR_DESKTOP_BG: Color = Color::rgb(0x00, 0x16, 0x20); // NeonOS dark petrol blue
+// Authentic QuarkOS color palette
+pub const COLOR_DESKTOP_BG: Color = Color::rgb(0x00, 0x16, 0x20); // QuarkOS dark petrol blue
 pub const COLOR_DESKTOP_BANNER: Color = Color::rgb(0x00, 0x28, 0x38);
-pub const COLOR_GOLD_TEXT: Color = Color::rgb(0xF3, 0xCF, 0x65); // NeonOS warm gold
+pub const COLOR_GOLD_TEXT: Color = Color::rgb(0xF3, 0xCF, 0x65); // QuarkOS warm gold
 pub const COLOR_WHITE: Color = Color::rgb(0xFF, 0xFF, 0xFF);
 pub const COLOR_BLACK: Color = Color::rgb(0x00, 0x00, 0x00);
 pub const COLOR_LIGHT_GRAY: Color = Color::rgb(0xD4, 0xD0, 0xC8); // Bevel / button gray

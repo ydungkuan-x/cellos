@@ -1,9 +1,9 @@
 //! Contiguous Physical DMA Buffer Allocation via Structured ABI (`DmaAllocReq` / `DmaAllocResp`).
 
-use neon_abi::ddi::{DmaAllocReq, DmaAllocResp};
-use neon_abi::types::{CapHandle, PhysAddr, VirtAddr};
-use neon_abi::{AreaFlags, Errno, PAGE_SIZE_2M, PAGE_SIZE_4K};
-use neon_rt::syscall::{sys_dma_alloc_req_flags, sys_dma_free};
+use quark_abi::ddi::{DmaAllocReq, DmaAllocResp};
+use quark_abi::types::{CapHandle, PhysAddr, VirtAddr};
+use quark_abi::{AreaFlags, Errno, PAGE_SIZE_2M, PAGE_SIZE_4K};
+use quark_rt::syscall::{sys_dma_alloc_req_flags, sys_dma_free};
 use crate::device::find_dma_cap;
 
 /// Allocates contiguous physical DMA memory with optional `AreaFlags` (e.g. `WRITE_COMBINE`).

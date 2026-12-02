@@ -415,7 +415,7 @@ pub extern "C" fn arm64_exit_if_killed(spsr: u64) {
     if (spsr & 0xF) == 0 && crate::generic::proc::scheduler::curr_thread_or_task_dying() {
         <crate::hal::CurrentMmu as crate::hal::MmuHal>::switch_address_space(
             <crate::hal::CurrentMmu as crate::hal::MmuHal>::kernel_pgtable(),
-            neon_abi::Asid(0),
+            quark_abi::Asid(0),
         );
         crate::generic::proc::thread_exit();
     }

@@ -6,149 +6,149 @@ version = 4
 name = "blk-drv"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-drv",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-drv",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "demo3d"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "desktop"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-gui",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-gui",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "devman"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "display"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-gui",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-gui",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "fb-drv"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-drv",
- "neon-gui",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-drv",
+ "quark-gui",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "init"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "input-drv"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-drv",
- "neon-ipc",
- "neon-rt",
-]
-
-[[package]]
-name = "neon-abi"
-version = "0.1.0"
-
-[[package]]
-name = "neon-drv"
-version = "0.1.0"
-dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
-]
-
-[[package]]
-name = "neon-gui"
-version = "0.1.0"
-dependencies = [
- "neon-abi",
- "neon-rt",
-]
-
-[[package]]
-name = "neon-ipc"
-version = "0.1.0"
-dependencies = [
- "neon-abi",
- "neon-rt",
-]
-
-[[package]]
-name = "neon-rt"
-version = "0.1.0"
-dependencies = [
- "neon-abi",
+ "quark-abi",
+ "quark-drv",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "ns"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "nsh"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
+]
+
+[[package]]
+name = "quark-abi"
+version = "0.1.0"
+
+[[package]]
+name = "quark-drv"
+version = "0.1.0"
+dependencies = [
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
+]
+
+[[package]]
+name = "quark-gui"
+version = "0.1.0"
+dependencies = [
+ "quark-abi",
+ "quark-rt",
+]
+
+[[package]]
+name = "quark-ipc"
+version = "0.1.0"
+dependencies = [
+ "quark-abi",
+ "quark-rt",
+]
+
+[[package]]
+name = "quark-rt"
+version = "0.1.0"
+dependencies = [
+ "quark-abi",
 ]
 
 [[package]]
 name = "uart-drv"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-drv",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-drv",
+ "quark-ipc",
+ "quark-rt",
 ]
 
 [[package]]
 name = "vfs"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
- "neon-ipc",
- "neon-rt",
+ "quark-abi",
+ "quark-ipc",
+ "quark-rt",
 ]

@@ -4,7 +4,7 @@ extern crate alloc;
 
 use alloc::collections::BTreeMap;
 use alloc::sync::Arc;
-use neon_abi::{CapDesc, CapHandle, CapRights, CapType, Errno, PhysAddr, CAP_NIL};
+use quark_abi::{CapDesc, CapHandle, CapRights, CapType, Errno, PhysAddr, CAP_NIL};
 use crate::generic::ipc::{Answerbox, Phone};
 use crate::generic::synch::IrqSpinLock;
 use super::kobject::{CapObject, DmaCap, MmioCap};
@@ -254,7 +254,7 @@ impl CapTable {
     }
 
     /// Verifies caller may grant capabilities to `dst_task_id` (`Task(GRANT)` or `Spawn(SPAWN)`).
-    pub fn authorize_grant_to_task(&self, dst_task_id: neon_abi::TaskId) -> Result<(), Errno> {
+    pub fn authorize_grant_to_task(&self, dst_task_id: quark_abi::TaskId) -> Result<(), Errno> {
         for entry in self.entries.values() {
             if !entry.published {
                 continue;

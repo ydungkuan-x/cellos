@@ -1,4 +1,4 @@
-//! NeonOS standardized error codes.
+//! QuarkOS standardized error codes.
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 #[repr(i32)]

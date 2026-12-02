@@ -1,4 +1,4 @@
-//! NeonOS Userspace Runtime (`neon-rt`).
+//! QuarkOS Userspace Runtime (`quark-rt`).
 //!
 //! Provides the entry point (_start), raw syscall assembly wrappers for 3 architectures,
 //! user heap allocator, console I/O macros, and standard panic handling.

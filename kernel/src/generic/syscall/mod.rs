@@ -1,4 +1,4 @@
-//! Syscall handling subsystem for NeonOS.
+//! Syscall handling subsystem for QuarkOS.
 
 pub mod copy;
 pub mod dispatch;

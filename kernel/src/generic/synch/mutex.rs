@@ -5,7 +5,7 @@ extern crate alloc;
 use alloc::sync::Arc;
 use core::cell::UnsafeCell;
 use core::ops::{Deref, DerefMut};
-use neon_abi::ThreadId;
+use quark_abi::ThreadId;
 use crate::generic::proc::thread::{Thread, ThreadPriority};
 use crate::generic::proc::SCHEDULER;
 use crate::hal::{CpuHal, CurrentCpu};

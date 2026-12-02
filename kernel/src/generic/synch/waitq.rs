@@ -5,7 +5,7 @@ extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicU32, Ordering};
-use neon_abi::Errno;
+use quark_abi::Errno;
 use crate::generic::proc::thread::{Thread, ThreadPriority, ThreadState};
 use crate::generic::proc::{schedule_yield, SCHEDULER};
 use crate::generic::synch::IrqSpinLock;
@@ -252,7 +252,7 @@ impl WaitQueue {
     }
 
     /// Wakes all blocked waiters belonging to `task_id` without disturbing peer tasks on shared SHM.
-    pub fn wake_task(&self, task_id: neon_abi::TaskId) -> usize {
+    pub fn wake_task(&self, task_id: quark_abi::TaskId) -> usize {
         let extracted: alloc::vec::Vec<Arc<IrqSpinLock<Thread>>> = {
             let mut q = self.waiters.lock();
             let mut keep = VecDeque::new();

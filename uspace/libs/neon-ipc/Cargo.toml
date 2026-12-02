@@ -1,8 +1,0 @@
-[package]
-name = "neon-ipc"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-neon-abi = { workspace = true }
-neon-rt = { path = "../neon-rt" }

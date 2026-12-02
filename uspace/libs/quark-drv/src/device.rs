@@ -1,13 +1,13 @@
 //! Driver Lifecycle, Typed SysinfoDevice Discovery, Capability Lookup, and IRQ/IPC Event Loop.
 
-use neon_abi::cap::{CapDesc, CapRights, CapType, CAP_NIL};
-use neon_abi::ddi::{DeviceKind, SysinfoDevice};
-use neon_abi::types::{CapHandle, PhysAddr};
-use neon_abi::Errno;
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{DEVMAN_REGISTER_DRIVER, SERVICE_DEVMAN};
-use neon_ipc::server::{Answerbox, IpcCallItem};
-use neon_rt::syscall::{
+use quark_abi::cap::{CapDesc, CapRights, CapType, CAP_NIL};
+use quark_abi::ddi::{DeviceKind, SysinfoDevice};
+use quark_abi::types::{CapHandle, PhysAddr};
+use quark_abi::Errno;
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{DEVMAN_REGISTER_DRIVER, SERVICE_DEVMAN};
+use quark_ipc::server::{Answerbox, IpcCallItem};
+use quark_rt::syscall::{
     sys_cap_list, sys_sysinfo_find_device_by_compat, sys_sysinfo_get_device, sys_sysinfo_get_value,
 };
 use crate::irq::{ack_irq, subscribe_irq};
@@ -148,7 +148,7 @@ impl Driver {
                     if auto_ack && res.is_ok() {
                         let _ = ack_irq(irq);
                     }
-                } else if call.method == neon_abi::ipc::IPC_M_CONNECT_ME_TO {
+                } else if call.method == quark_abi::ipc::IPC_M_CONNECT_ME_TO {
                     answerbox.answer_ok(call.call_id, 0, 0);
                 } else {
                     let _ = handler(DriverEvent::IpcRequest(&call), &answerbox);

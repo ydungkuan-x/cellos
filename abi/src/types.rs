@@ -1,4 +1,4 @@
-//! Newtypes and strongly-typed identifiers for NeonOS bare-metal.
+//! Newtypes and strongly-typed identifiers for QuarkOS bare-metal.
 
 use core::fmt;
 

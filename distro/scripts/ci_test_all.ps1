@@ -13,7 +13,7 @@ $ArchPairs = @(
 )
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host " NeonOS 4-Layer CI Matrix (abi | kernel | uspace | distro) " -ForegroundColor Cyan
+Write-Host " QuarkOS 4-Layer CI Matrix (abi | kernel | uspace | distro) " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 Push-Location $RootDir

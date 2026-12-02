@@ -1,4 +1,4 @@
-//! Synchronization primitives for NeonOS microkernel.
+//! Synchronization primitives for QuarkOS microkernel.
 
 use core::sync::atomic::Ordering;
 use crate::generic::proc::percpu::PerCpu;

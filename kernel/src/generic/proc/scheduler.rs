@@ -6,7 +6,7 @@ use alloc::collections::VecDeque;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use neon_abi::{Asid, PhysAddr, TaskId};
+use quark_abi::{Asid, PhysAddr, TaskId};
 use crate::generic::synch::IrqSpinLock;
 use crate::hal::{
     ArchContext, ContextHal, CpuHal, CurrentContext, CurrentCpu, CurrentInterrupt, CurrentMmu,
@@ -206,7 +206,7 @@ impl SchedulerView {
         name: &'static str,
         entry: fn(),
         task: Option<Arc<Task>>,
-    ) -> Result<Arc<IrqSpinLock<Thread>>, neon_abi::Errno> {
+    ) -> Result<Arc<IrqSpinLock<Thread>>, quark_abi::Errno> {
         let th = Arc::new(IrqSpinLock::new(Thread::try_new(name, entry, task)?));
         let idx = (th.lock().priority as usize).min(3);
         let target_cpu = select_target_cpu(false);
@@ -227,10 +227,10 @@ impl SchedulerView {
     pub fn try_spawn_user(
         &mut self,
         name: &'static str,
-        entry: neon_abi::VirtAddr,
-        user_sp: neon_abi::VirtAddr,
+        entry: quark_abi::VirtAddr,
+        user_sp: quark_abi::VirtAddr,
         task: Arc<Task>,
-    ) -> Result<Arc<IrqSpinLock<Thread>>, neon_abi::Errno> {
+    ) -> Result<Arc<IrqSpinLock<Thread>>, quark_abi::Errno> {
         let th = Arc::new(IrqSpinLock::new(Thread::try_new_user(name, entry, user_sp, task)?));
         let idx = (th.lock().priority as usize).min(3);
         let target_cpu = select_target_cpu(false);
@@ -241,8 +241,8 @@ impl SchedulerView {
     pub fn spawn_user(
         &mut self,
         name: &'static str,
-        entry: neon_abi::VirtAddr,
-        user_sp: neon_abi::VirtAddr,
+        entry: quark_abi::VirtAddr,
+        user_sp: quark_abi::VirtAddr,
         task: Arc<Task>,
     ) -> Arc<IrqSpinLock<Thread>> {
         let th = Arc::new(IrqSpinLock::new(Thread::new_user(name, entry, user_sp, task)));
@@ -342,21 +342,21 @@ pub fn spawn_task_thread(name: &'static str, entry: fn(), task: Arc<Task>) -> Ar
 
 pub fn try_spawn_user_thread(
     name: &'static str,
-    entry: neon_abi::VirtAddr,
-    user_sp: neon_abi::VirtAddr,
+    entry: quark_abi::VirtAddr,
+    user_sp: quark_abi::VirtAddr,
     task: Arc<Task>,
-) -> Result<Arc<IrqSpinLock<Thread>>, neon_abi::Errno> {
+) -> Result<Arc<IrqSpinLock<Thread>>, quark_abi::Errno> {
     try_spawn_user_thread_with_stack(name, entry, user_sp, task, None)
 }
 
 /// Spawns a user thread tracking an optional kernel-allocated stack base for cleanup on reap.
 pub fn try_spawn_user_thread_with_stack(
     name: &'static str,
-    entry: neon_abi::VirtAddr,
-    user_sp: neon_abi::VirtAddr,
+    entry: quark_abi::VirtAddr,
+    user_sp: quark_abi::VirtAddr,
     task: Arc<Task>,
-    owned_user_stack: Option<neon_abi::VirtAddr>,
-) -> Result<Arc<IrqSpinLock<Thread>>, neon_abi::Errno> {
+    owned_user_stack: Option<quark_abi::VirtAddr>,
+) -> Result<Arc<IrqSpinLock<Thread>>, quark_abi::Errno> {
     let mut thread = Thread::try_new_user(name, entry, user_sp, task)?;
     thread.owned_user_stack = owned_user_stack;
     let th = Arc::new(IrqSpinLock::new(thread));
@@ -369,8 +369,8 @@ pub fn try_spawn_user_thread_with_stack(
 
 pub fn spawn_user_thread(
     name: &'static str,
-    entry: neon_abi::VirtAddr,
-    user_sp: neon_abi::VirtAddr,
+    entry: quark_abi::VirtAddr,
+    user_sp: quark_abi::VirtAddr,
     task: Arc<Task>,
 ) -> Arc<IrqSpinLock<Thread>> {
     SCHEDULER.lock().spawn_user(name, entry, user_sp, task)
@@ -772,7 +772,7 @@ pub fn schedule_yield() {
         {
             let mut ng = next_thread.lock();
             if ng.task.as_ref().map(|t| t.is_killed()).unwrap_or(false) {
-                target_pt = (CurrentMmu::kernel_pgtable(), neon_abi::Asid(0));
+                target_pt = (CurrentMmu::kernel_pgtable(), quark_abi::Asid(0));
             }
             if ng.state != ThreadState::Terminated {
                 ng.state = ThreadState::Running;

@@ -7,7 +7,7 @@
 extern crate alloc;
 
 use alloc::collections::BTreeMap;
-use neon_abi::{Errno, PhysAddr};
+use quark_abi::{Errno, PhysAddr};
 use crate::generic::mm::PAGE_SIZE;
 use crate::generic::synch::IrqSpinLock;
 pub use crate::hal::{IommuDomainId, IommuHal, Iova};

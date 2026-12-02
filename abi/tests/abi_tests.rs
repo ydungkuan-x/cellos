@@ -1,22 +1,22 @@
-//! Integration and Unit Tests for NeonOS ABI.
+//! Integration and Unit Tests for QuarkOS ABI.
 
-use neon_abi::arch::{arm64, riscv64};
-use neon_abi::boot::{BootInfo, FramebufferInfo, MemMap, MemType, MemZone, TaskMap, UTask, BOOTINFO_MAGIC};
-use neon_abi::cap::{CapDesc, CapRights, CapTransfer, CapType, TaskSpawnReq, CAP_NIL, PHONE_NS};
-use neon_abi::ddi::{
+use quark_abi::arch::{arm64, riscv64};
+use quark_abi::boot::{BootInfo, FramebufferInfo, MemMap, MemType, MemZone, TaskMap, UTask, BOOTINFO_MAGIC};
+use quark_abi::cap::{CapDesc, CapRights, CapTransfer, CapType, TaskSpawnReq, CAP_NIL, PHONE_NS};
+use quark_abi::ddi::{
     DeviceKind, DmaAllocReq, DmaAllocResp, DmaPinReq, DmaSgEntry, IrqCmd, IrqCmdType, IrqCode,
     IrqRegisterReq, MmioRange, PhysMapReq, SysinfoDevice,
 };
-use neon_abi::errno::Errno;
-use neon_abi::ipc::{
+use quark_abi::errno::Errno;
+use quark_abi::ipc::{
     IpcAnswer, IpcCall, IpcData, DATA_XFER_LIMIT, IPC_CALL_ANSWERED, IPC_CALL_ATTACH_CAP,
     IPC_CALL_AUTO_REPLY, IPC_CALL_DISCARD_ANSWER, IPC_CALL_FORWARDED, IPC_CALL_LEN,
     IPC_CALL_NOTIF, IPC_M_CONNECT_ME_TO, IPC_M_CONNECT_TO_ME, IPC_M_DATA_READ, IPC_M_DATA_WRITE,
     IPC_M_PHONE_HUNGUP, IPC_M_SHARE_IN, IPC_M_SHARE_OUT, IPC_M_TASK_CRASHED,
 };
-use neon_abi::mm::{AreaFlags, AsAreaInfo, PAGE_SIZE_1G, PAGE_SIZE_2M, PAGE_SIZE_4K};
-use neon_abi::syscall::{SyscallArgs, SyscallId, SYS_THREAD_SET_PROFILE};
-use neon_abi::types::{Asid, CapHandle, PhysAddr, TaskId, ThreadId, VirtAddr};
+use quark_abi::mm::{AreaFlags, AsAreaInfo, PAGE_SIZE_1G, PAGE_SIZE_2M, PAGE_SIZE_4K};
+use quark_abi::syscall::{SyscallArgs, SyscallId, SYS_THREAD_SET_PROFILE};
+use quark_abi::types::{Asid, CapHandle, PhysAddr, TaskId, ThreadId, VirtAddr};
 
 #[test]
 fn test_newtype_sizes_and_alignments() {
@@ -432,7 +432,7 @@ fn test_bootinfo_layout_and_magic() {
 
 #[test]
 fn test_arch_constants() {
-    assert_eq!(neon_abi::NEON_ABI_VERSION, 0x0001_0000);
+    assert_eq!(quark_abi::QUARK_ABI_VERSION, 0x0001_0000);
     assert_eq!(arm64::PAGE_SIZE, 4096);
     assert_eq!(arm64::ELF_MACHINE, 183);
 

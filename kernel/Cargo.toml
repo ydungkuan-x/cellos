@@ -1,5 +1,5 @@
 [package]
-name = "neon-kernel"
+name = "quark-kernel"
 version = "0.1.0"
 edition = "2021"
 
@@ -8,7 +8,7 @@ default = []
 selftest = []
 
 [dependencies]
-neon-abi = { path = "../abi" }
+quark-abi = { path = "../abi" }
 
 [profile.release]
 opt-level = 3

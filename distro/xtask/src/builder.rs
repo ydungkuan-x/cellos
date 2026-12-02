@@ -47,11 +47,11 @@ fn resolve_override_dir(root: &Path, env_key: &str, default_sub: &str) -> PathBu
 }
 
 pub fn get_kernel_dir(root: &Path) -> PathBuf {
-    resolve_override_dir(root, "NEON_KERNEL_DIR", "kernel")
+    resolve_override_dir(root, "QUARK_KERNEL_DIR", "kernel")
 }
 
 pub fn get_uspace_dir(root: &Path) -> PathBuf {
-    resolve_override_dir(root, "NEON_USPACE_DIR", "uspace")
+    resolve_override_dir(root, "QUARK_USPACE_DIR", "uspace")
 }
 
 fn resolve_target_dir(root: &Path, env_key: &str, workspace_dir: &Path) -> PathBuf {
@@ -147,8 +147,8 @@ pub fn build_arch_with_opts(
     let root = get_workspace_root();
     let kernel_dir = get_kernel_dir(&root);
     let uspace_dir = get_uspace_dir(&root);
-    let kernel_out = resolve_target_dir(&root, "NEON_KERNEL_OUT", &kernel_dir);
-    let uspace_out = resolve_target_dir(&root, "NEON_USPACE_OUT", &uspace_dir);
+    let kernel_out = resolve_target_dir(&root, "QUARK_KERNEL_OUT", &kernel_dir);
+    let uspace_out = resolve_target_dir(&root, "QUARK_USPACE_OUT", &uspace_dir);
     let distro_dir = get_distro_dir(&root);
 
     let cfg = load_distro_config(&distro_dir)?;
@@ -169,7 +169,7 @@ pub fn build_arch_with_opts(
 
     println!("===========================================================");
     println!(
-        " {} NeonOS: {} [kernel={}, uspace={}, profile={}, mode={}]",
+        " {} QuarkOS: {} [kernel={}, uspace={}, profile={}, mode={}]",
         action, arch, kernel_target, uspace_target, profile, mode_name
     );
     println!("===========================================================");
@@ -178,8 +178,8 @@ pub fn build_arch_with_opts(
     if opts.skip_kernel {
         println!(">>> Skipping kernel build (--skip-kernel), reusing prebuilt artifact...");
     } else {
-        println!(">>> Building kernel layer (neon-kernel) [{}]...", mode_name);
-        let mut k_args = vec!["build", "-p", "neon-kernel", "--target", kernel_target];
+        println!(">>> Building kernel layer (quark-kernel) [{}]...", mode_name);
+        let mut k_args = vec!["build", "-p", "quark-kernel", "--target", kernel_target];
         if release {
             k_args.push("--release");
         }
@@ -189,7 +189,7 @@ pub fn build_arch_with_opts(
             .args(&k_args)
             .status()?;
         if !status.success() {
-            return Err(io::Error::new(io::ErrorKind::Other, "Failed to build neon-kernel"));
+            return Err(io::Error::new(io::ErrorKind::Other, "Failed to build quark-kernel"));
         }
     }
 
@@ -223,17 +223,17 @@ pub fn build_arch_with_opts(
 
     let kernel_src = find_artifact(
         &root,
-        "NEON_KERNEL_OUT",
+        "QUARK_KERNEL_OUT",
         &kernel_dir,
         kernel_target,
         mode_name,
-        "neon-kernel",
+        "quark-kernel",
     )
     .ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
             format!(
-                "Prebuilt kernel 'neon-kernel' not found for target '{}' ({})",
+                "Prebuilt kernel 'quark-kernel' not found for target '{}' ({})",
                 kernel_target, mode_name
             ),
         )
@@ -255,7 +255,7 @@ pub fn build_arch_with_opts(
     for comp in modules {
         let comp_path = find_artifact(
             &root,
-            "NEON_USPACE_OUT",
+            "QUARK_USPACE_OUT",
             &uspace_dir,
             uspace_target,
             mode_name,
@@ -288,8 +288,8 @@ pub fn build_arch_with_opts(
     initrd_file.write_all(&tar_bytes)?;
     println!("  Generated Initrd: {} ({} bytes)", initrd_dst.display(), tar_bytes.len());
 
-    // 5. Generate bootable `neon.img`: flat Linux Image on ARM64, ELF64 image on RISC-V 64.
-    let img_dst = dist_dir.join("neon.img");
+    // 5. Generate bootable `quark.img`: flat Linux Image on ARM64, ELF64 image on RISC-V 64.
+    let img_dst = dist_dir.join("quark.img");
     if arch == "arm64" {
         let objcopy_ok = Command::new("rust-objcopy")
             .args([
@@ -315,7 +315,7 @@ pub fn build_arch_with_opts(
     println!("  Generated Bootable Image: {}", img_dst.display());
 
     println!("===========================================================");
-    println!(" [SUCCESS] Built NeonOS for Arch: {}", arch);
+    println!(" [SUCCESS] Built QuarkOS for Arch: {}", arch);
     println!("===========================================================\n");
 
     Ok(())

@@ -1,4 +1,4 @@
-//! Standard NeonOS Multiserver protocol constants and methods.
+//! Standard QuarkOS Multiserver protocol constants and methods.
 
 pub const SERVICE_NS: usize = 1;
 pub const SERVICE_DEVMAN: usize = 2;
@@ -116,9 +116,9 @@ impl SwapchainShmHeader {
                 hdr.waiter.store(0, core::sync::atomic::Ordering::Release);
                 break;
             }
-            let res = neon_rt::syscall::sys_futex_wait(&hdr.fence, 1, timeout_ns);
+            let res = quark_rt::syscall::sys_futex_wait(&hdr.fence, 1, timeout_ns);
             hdr.waiter.store(0, core::sync::atomic::Ordering::Release);
-            if res == Err(neon_abi::Errno::ETimeout) && timeout_ns > 0 {
+            if res == Err(quark_abi::Errno::ETimeout) && timeout_ns > 0 {
                 break;
             }
         }
@@ -139,7 +139,7 @@ impl SwapchainShmHeader {
             hdr.fence.store(0, core::sync::atomic::Ordering::Release);
             core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);
             if hdr.waiter.swap(0, core::sync::atomic::Ordering::AcqRel) != 0 {
-                let _ = neon_rt::syscall::sys_futex_wake(&hdr.fence, 1);
+                let _ = quark_rt::syscall::sys_futex_wake(&hdr.fence, 1);
             }
         }
     }

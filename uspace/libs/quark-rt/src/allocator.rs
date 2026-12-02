@@ -8,8 +8,8 @@ use core::mem::size_of;
 use core::ptr::{self, NonNull};
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use neon_abi::types::VirtAddr;
-use neon_abi::AreaFlags;
+use quark_abi::types::VirtAddr;
+use quark_abi::AreaFlags;
 
 use crate::sync::FutexLock;
 use crate::syscall::{sys_as_area_create, sys_as_area_destroy};

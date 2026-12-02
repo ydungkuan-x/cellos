@@ -8,7 +8,7 @@ $DistroDir = Split-Path -Parent $PSScriptRoot
 $RootDir = Split-Path -Parent $DistroDir
 $DistArch = Join-Path $RootDir "dist\riscv64"
 
-$KernelImg = if ($DebugKernel) { Join-Path $DistArch "kernel.elf" } else { Join-Path $DistArch "neon.img" }
+$KernelImg = if ($DebugKernel) { Join-Path $DistArch "kernel.elf" } else { Join-Path $DistArch "quark.img" }
 $Initrd = Join-Path $DistArch "initrd.tar"
 
 $QemuArgs = @("-M", "virt", "-m", "512M", "-bios", "default", "-kernel", $KernelImg, "-initrd", $Initrd)

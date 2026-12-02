@@ -1,4 +1,4 @@
-//! NeonOS System Call numbers and structured arguments.
+//! QuarkOS System Call numbers and structured arguments.
 //!
 //! Compact, zero-stub ABI containing strictly implemented syscalls (`0..=38`).
 

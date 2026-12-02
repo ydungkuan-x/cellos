@@ -2,7 +2,7 @@
 //!
 //! Uses a static lock-free-compatible bitmap inside `KSTACK_ALLOC` (zero heap allocations).
 
-use neon_abi::{Errno, PhysAddr, VirtAddr};
+use quark_abi::{Errno, PhysAddr, VirtAddr};
 use crate::generic::mm::{FRAME_ALLOCATOR, PAGE_SIZE};
 use crate::generic::synch::IrqSpinLock;
 use crate::hal::{CurrentMmu, MmuHal, KSTACK_REGION_BASE};

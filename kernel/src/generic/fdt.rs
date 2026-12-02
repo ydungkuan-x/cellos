@@ -5,9 +5,9 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, AtomicUsize, Ordering};
-use neon_abi::boot::{BootInfo, MemType, MemZone, MEMMAP_MAX_RECORDS};
-use neon_abi::ddi::{DeviceKind, SysinfoDevice};
-use neon_abi::PhysAddr;
+use quark_abi::boot::{BootInfo, MemType, MemZone, MEMMAP_MAX_RECORDS};
+use quark_abi::ddi::{DeviceKind, SysinfoDevice};
+use quark_abi::PhysAddr;
 
 pub const FDT_MIN_HEADER_SIZE: usize = 40;
 pub const FDT_MAX_TOTALSIZE: usize = 16 * 1024 * 1024;

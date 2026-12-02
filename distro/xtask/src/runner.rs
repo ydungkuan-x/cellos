@@ -1,4 +1,4 @@
-//! QEMU Interactive Runner for NeonOS (`minimal` headless / `desktop` ramfb+virtio-input).
+//! QEMU Interactive Runner for QuarkOS (`minimal` headless / `desktop` ramfb+virtio-input).
 
 use std::io;
 use std::process::Command;
@@ -35,7 +35,7 @@ pub fn run_qemu(
 
     build_arch(arch, Some(profile), release)?;
 
-    let rel_img = format!("dist/{}/neon.img", arch);
+    let rel_img = format!("dist/{}/quark.img", arch);
     let rel_initrd = format!("dist/{}/initrd.tar", arch);
     let smp_str = smp.max(1).to_string();
 

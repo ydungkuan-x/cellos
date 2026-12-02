@@ -1,20 +1,20 @@
-//! NeonOS User-space UART Driver (`uart-drv`).
+//! QuarkOS User-space UART Driver (`uart-drv`).
 //!
-//! Demonstrates NeonOS microkernel DDI (Device Driver Interface):
+//! Demonstrates QuarkOS microkernel DDI (Device Driver Interface):
 //! - Discovers UART MMIO address & IRQ dynamically via `SYS_SYSINFO_GET` (`query_sysinfo`)
 //! - Maps physical UART MMIO via `MmioMap` (`MmioRegion`)
-//! - Receives hardware IRQ notifications via NeonOS IPC (`IPC_CALL_NOTIF`)
+//! - Receives hardware IRQ notifications via QuarkOS IPC (`IPC_CALL_NOTIF`)
 //! - Registers `"console"` (`SERVICE_UART`) and serves `CONSOLE_*` IPC calls.
 
 #![no_std]
 #![no_main]
 
-use neon_abi::ddi::DeviceKind;
-use neon_abi::types::{PhysAddr, VirtAddr};
-use neon_abi::Errno;
-use neon_drv::{find_device, query_sysinfo, Driver, DriverEvent, MmioRegion};
-use neon_ipc::protocol::{CONSOLE_GETC, CONSOLE_PUTC, CONSOLE_WRITE, SERVICE_UART};
-use neon_rt::uprintln;
+use quark_abi::ddi::DeviceKind;
+use quark_abi::types::{PhysAddr, VirtAddr};
+use quark_abi::Errno;
+use quark_drv::{find_device, query_sysinfo, Driver, DriverEvent, MmioRegion};
+use quark_ipc::protocol::{CONSOLE_GETC, CONSOLE_PUTC, CONSOLE_WRITE, SERVICE_UART};
+use quark_rt::uprintln;
 
 #[cfg(target_arch = "aarch64")]
 const DEFAULT_UART_PADDR: u64 = 0x0900_0000;
@@ -167,4 +167,4 @@ fn main() -> usize {
     });
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

@@ -1,4 +1,4 @@
-//! NeonOS ABI (Application Binary Interface) definitions in Rust.
+//! QuarkOS ABI (Application Binary Interface) definitions in Rust.
 //!
 //! Provides `#[repr(C)]` data structures, constants, syscall numbers,
 //! IPC protocol structures, unified BootInfo, and error codes
@@ -19,8 +19,8 @@ pub mod mm;
 pub mod syscall;
 pub mod types;
 
-/// NeonOS Kernel-Userspace ABI version (`major << 16 | minor`, `0x0001_0000` = v1.0).
-pub const NEON_ABI_VERSION: u32 = 0x0001_0000;
+/// QuarkOS Kernel-Userspace ABI version (`major << 16 | minor`, `0x0001_0000` = v1.0).
+pub const QUARK_ABI_VERSION: u32 = 0x0001_0000;
 
 // Re-exports
 pub use boot::{BootInfo, FramebufferInfo, MemMap, MemType, MemZone, TaskMap, UTask, BOOTINFO_MAGIC};

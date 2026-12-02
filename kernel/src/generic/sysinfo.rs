@@ -3,10 +3,10 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use neon_abi::boot::BootInfo;
-use neon_abi::ddi::{DeviceKind, SysinfoDevice};
-use neon_abi::mm::AreaFlags;
-use neon_abi::{CapRights, CapType, Errno};
+use quark_abi::boot::BootInfo;
+use quark_abi::ddi::{DeviceKind, SysinfoDevice};
+use quark_abi::mm::AreaFlags;
+use quark_abi::{CapRights, CapType, Errno};
 use crate::generic::fdt::{parse_fdt_full, FdtHwDevices};
 use crate::generic::proc::sys::curr_task;
 use crate::generic::synch::Mutex;
@@ -134,7 +134,7 @@ pub fn query_value(key: &str) -> Option<u64> {
     let info = SYSINFO.lock();
     let (step, count) = if CurrentCpu::ARCH_NAME == "riscv64" { (0x1000, 8) } else { (0x200, 32) };
     match key {
-        "system.abi_version" => Some(neon_abi::NEON_ABI_VERSION as u64),
+        "system.abi_version" => Some(quark_abi::QUARK_ABI_VERSION as u64),
         "system.platform" => Some(match CurrentCpu::ARCH_NAME { "arm64" => 2, "riscv64" => 3, _ => 0 }),
         "mm.ram_total" => Some(info.ram_total),
         "mm.free_frames" => Some(crate::generic::mm::FRAME_ALLOCATOR.lock().free_count() as u64),

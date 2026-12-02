@@ -1,10 +1,10 @@
 //! Hardware IRQ Registration, Blocking Wait, and Acknowledgement for DDI Drivers.
 
-use neon_abi::ddi::IrqRegisterReq;
-use neon_abi::types::CapHandle;
-use neon_abi::Errno;
-use neon_ipc::server::Answerbox;
-use neon_rt::syscall::{sys_irq_ack, sys_irq_subscribe_req, sys_irq_unsubscribe};
+use quark_abi::ddi::IrqRegisterReq;
+use quark_abi::types::CapHandle;
+use quark_abi::Errno;
+use quark_ipc::server::Answerbox;
+use quark_rt::syscall::{sys_irq_ack, sys_irq_subscribe_req, sys_irq_unsubscribe};
 use crate::device::find_irq_cap;
 
 /// Subscribes an IRQ using an explicit delegated `CapType::Irq` handle (`IrqRegisterReq`).

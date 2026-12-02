@@ -1,6 +1,6 @@
-//! NeonOS User-Space VirtIO-Blk Storage Driver (`blk-drv`).
+//! QuarkOS User-Space VirtIO-Blk Storage Driver (`blk-drv`).
 //!
-//! Hardware block driver running strictly in User Mode via NeonOS DDI:
+//! Hardware block driver running strictly in User Mode via QuarkOS DDI:
 //! - Discovers `DeviceKind::VirtioBlk` (VirtIO device ID = 2) via `SysinfoGetData`
 //! - Maps MMIO registers (`MmioMap`) and negotiates VirtIO MMIO v1/v2 `requestq`
 //! - Pins client-shared data buffers via `DmaPin` (`CapType::DmaPin`) into scatter-gather descriptors
@@ -12,22 +12,22 @@
 
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 use core::sync::atomic::{fence, AtomicBool, AtomicU32, AtomicUsize, Ordering};
-use neon_abi::ddi::{DeviceKind, DmaSgEntry};
-use neon_abi::ipc::{IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
-use neon_abi::types::{PhysAddr, VirtAddr};
-use neon_abi::{AreaFlags, Errno, CAP_NIL};
-use neon_drv::{
+use quark_abi::ddi::{DeviceKind, DmaSgEntry};
+use quark_abi::ipc::{IPC_M_SHARE_IN, IPC_M_SHARE_OUT};
+use quark_abi::types::{PhysAddr, VirtAddr};
+use quark_abi::{AreaFlags, Errno, CAP_NIL};
+use quark_drv::{
     ack_irq, find_device, io_mb, subscribe_irq, DmaBuffer, Driver, DriverEvent, MmioRegion,
 };
-use neon_ipc::protocol::{
+use quark_ipc::protocol::{
     BLK_GET_INFO, BLK_GET_SHM, BLK_READ_SECTOR, BLK_WRITE_SECTOR, SERVICE_BLK,
 };
-use neon_ipc::server::Answerbox;
-use neon_rt::syscall::{
+use quark_ipc::server::Answerbox;
+use quark_rt::syscall::{
     sys_as_area_create, sys_dma_pin_pinned, sys_dma_unpin, sys_futex_wait, sys_futex_wake,
     sys_ipc_share_out_for_call, sys_thread_yield,
 };
-use neon_rt::uprintln;
+use quark_rt::uprintln;
 
 const VIRTIO_MAGIC: u32 = 0x7472_6976;
 const VIRTIO_ID_BLK: u32 = 2;
@@ -348,7 +348,7 @@ impl VirtioBlkState {
     }
 }
 
-fn handle_ipc(call: &neon_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
+fn handle_ipc(call: &quark_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
     // SAFETY: Event loop handles IPC calls sequentially on driver main thread.
     let blk = unsafe { addr_of_mut!(BLK_STATE).as_mut().and_then(|o| o.as_mut()) };
     let Some(blk) = blk else {
@@ -480,4 +480,4 @@ fn main() -> usize {
     });
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

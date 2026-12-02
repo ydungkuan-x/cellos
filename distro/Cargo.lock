@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "neon-abi"
+name = "quark-abi"
 version = "0.1.0"
 
 [[package]]
 name = "xtask"
 version = "0.1.0"
 dependencies = [
- "neon-abi",
+ "quark-abi",
 ]

@@ -1,4 +1,4 @@
-//! NeonOS Inter-Process Communication (IPC) subsystem.
+//! QuarkOS Inter-Process Communication (IPC) subsystem.
 
 pub mod answerbox;
 pub mod call;

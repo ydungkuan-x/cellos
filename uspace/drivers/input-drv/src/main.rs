@@ -1,6 +1,6 @@
-//! NeonOS User-Space Input Driver (`input-drv`).
+//! QuarkOS User-Space Input Driver (`input-drv`).
 //!
-//! Isolated hardware driver executing strictly in User Mode via NeonOS DDI:
+//! Isolated hardware driver executing strictly in User Mode via QuarkOS DDI:
 //! - Discovers VirtIO MMIO slots, UART fallback MMIO, and IRQ numbers via `SYS_SYSINFO_GET`
 //! - Maps MMIO regions (`MmioMap`) and allocates DMA VirtQueues (`DmaAlloc`)
 //! - Subscribes to hardware IRQs (`IrqSubscribe`) and acknowledges handled lines (`IrqAck`)
@@ -14,21 +14,21 @@ extern crate alloc;
 
 use alloc::collections::VecDeque;
 use core::ptr::{read_volatile, write_volatile};
-use neon_abi::ddi::DeviceKind;
-use neon_abi::types::{PhysAddr, VirtAddr};
-use neon_abi::Errno;
-use neon_drv::{
+use quark_abi::ddi::DeviceKind;
+use quark_abi::types::{PhysAddr, VirtAddr};
+use quark_abi::Errno;
+use quark_drv::{
     ack_irq, alloc_dma_buffer, find_device, map_mmio_range, query_sysinfo, subscribe_irq, Driver,
     DriverEvent,
 };
-use neon_ipc::client::Phone;
-use neon_ipc::protocol::{
+use quark_ipc::client::Phone;
+use quark_ipc::protocol::{
     CONSOLE_GETC, DISPLAY_PUSH_INPUT, INPUT_EV_ABS, INPUT_EV_BTN, INPUT_EV_CHAR, INPUT_EV_KEY,
     INPUT_EV_REL, INPUT_POLL_EVENT, INPUT_REGISTER_LISTENER, SERVICE_DISPLAY, SERVICE_INPUT,
     SERVICE_UART,
 };
-use neon_ipc::server::Answerbox;
-use neon_rt::uprintln;
+use quark_ipc::server::Answerbox;
+use quark_rt::uprintln;
 
 const VIRTIO_MAGIC: u32 = 0x7472_6976;
 const VIRTIO_ID_INPUT: u32 = 18;
@@ -449,7 +449,7 @@ fn evdev_to_char(code: u16, shift: bool) -> Option<char> {
     }
 }
 
-fn handle_ipc(state: &mut InputDriverState, call: &neon_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
+fn handle_ipc(state: &mut InputDriverState, call: &quark_ipc::server::IpcCallItem, abox: &Answerbox) -> Result<(), Errno> {
     match call.method {
         INPUT_REGISTER_LISTENER => {
             abox.answer_ok(call.call_id, state.slot_count, 0);
@@ -484,7 +484,7 @@ fn handle_ipc(state: &mut InputDriverState, call: &neon_ipc::server::IpcCallItem
 }
 
 fn main() -> usize {
-    let _ = neon_rt::syscall::sys_apply_profile_cap();
+    let _ = quark_rt::syscall::sys_apply_profile_cap();
     uprintln!("=======================================================");
     uprintln!("[input-drv] Starting User-Space Input Driver (DDI)...");
     uprintln!("=======================================================");
@@ -511,4 +511,4 @@ fn main() -> usize {
     });
 }
 
-neon_rt::entry!(main);
+quark_rt::entry!(main);

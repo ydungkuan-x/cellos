@@ -1,7 +1,7 @@
-//! NeonOS High-Level IPC Framework (`neon-ipc`).
+//! QuarkOS High-Level IPC Framework (`quark-ipc`).
 //!
 //! Provides Client session/phone abstraction, Server answerbox event loop,
-//! and standard NeonOS multiserver IPC protocols.
+//! and standard QuarkOS multiserver IPC protocols.
 
 #![no_std]
 

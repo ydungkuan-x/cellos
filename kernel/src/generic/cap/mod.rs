@@ -1,4 +1,4 @@
-//! Capability system for NeonOS Microkernel.
+//! Capability system for QuarkOS Microkernel.
 
 pub mod kobject;
 pub mod table;

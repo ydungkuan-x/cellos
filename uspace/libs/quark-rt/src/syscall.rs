@@ -1,13 +1,13 @@
-//! Low-level architecture-specific system call wrappers for NeonOS userspace.
+//! Low-level architecture-specific system call wrappers for QuarkOS userspace.
 
-use neon_abi::cap::{CapDesc, CapRights, CapTransfer, CapType, TaskSpawnReq, CAP_NIL};
-use neon_abi::ddi::{
+use quark_abi::cap::{CapDesc, CapRights, CapTransfer, CapType, TaskSpawnReq, CAP_NIL};
+use quark_abi::ddi::{
     DeviceKind, DmaAllocReq, DmaAllocResp, DmaPinReq, DmaSgEntry, IrqRegisterReq, PhysMapReq,
     SysinfoDevice,
 };
-use neon_abi::ipc::IpcData;
-use neon_abi::types::{CapHandle, PhysAddr, TaskId, VirtAddr};
-use neon_abi::{AreaFlags, Errno, SyscallId, PAGE_SIZE_4K};
+use quark_abi::ipc::IpcData;
+use quark_abi::types::{CapHandle, PhysAddr, TaskId, VirtAddr};
+use quark_abi::{AreaFlags, Errno, SyscallId, PAGE_SIZE_4K};
 
 /// Raw 6-argument architecture-specific system call dispatcher.
 #[inline(always)]
@@ -443,11 +443,11 @@ pub fn sys_irq_unsubscribe(inr: u32) -> Result<(), Errno> {
 }
 
 pub fn sys_ipc_share_out(phone: CapHandle, vaddr: VirtAddr, token: usize, size: usize) -> Result<usize, Errno> {
-    let flags_ph = ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
+    let flags_ph = ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
     let ret = raw_syscall(
         SyscallId::IpcCall,
         flags_ph,
-        neon_abi::ipc::IPC_M_SHARE_OUT,
+        quark_abi::ipc::IPC_M_SHARE_OUT,
         vaddr.0,
         token,
         size,
@@ -468,11 +468,11 @@ pub fn sys_ipc_share_in_with_flags(
     extra_flags: AreaFlags,
 ) -> Result<usize, Errno> {
     let mut mapped_va: usize = 0;
-    let flags_ph = ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
+    let flags_ph = ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
     let ret = raw_syscall(
         SyscallId::IpcCall,
         flags_ph,
-        neon_abi::ipc::IPC_M_SHARE_IN,
+        quark_abi::ipc::IPC_M_SHARE_IN,
         target_vaddr.0,
         token,
         &mut mapped_va as *mut usize as usize,
@@ -520,7 +520,7 @@ pub fn sys_ipc_call_discard(
     a3: usize,
     a4: usize,
 ) -> usize {
-    let flags_ph = ((neon_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
+    let flags_ph = ((quark_abi::ipc::IPC_CALL_DISCARD_ANSWER as usize) << 32) | (phone.0 as usize);
     raw_syscall(
         SyscallId::IpcCall,
         flags_ph,
@@ -591,7 +591,7 @@ pub fn sys_ipc_hangup(phone: CapHandle) -> Result<(), Errno> {
     check_ret(ret).map(|_| ())
 }
 
-pub fn sys_cap_grant(dst_task: TaskId, src_handle: CapHandle, rights: neon_abi::CapRights) -> Result<CapHandle, Errno> {
+pub fn sys_cap_grant(dst_task: TaskId, src_handle: CapHandle, rights: quark_abi::CapRights) -> Result<CapHandle, Errno> {
     let ret = raw_syscall(
         SyscallId::CapGrant,
         dst_task.0 as usize,
